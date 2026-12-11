@@ -221,7 +221,7 @@
                 <span>🏪 Open Location #1</span>
               </button>
               <div class="flex items-center justify-center gap-3 text-xs text-slate-400">
-                <button id="setupImportBtn" type="button" class="underline hover:text-amber-300 py-1.5 px-2">📂 Import Save</button>
+                <button id="setupImportBtn" type="button" class="underline hover:text-amber-300 py-1.5 px-2">📂 Import / Paste Save</button>
                 <span>•</span>
                 <button id="setupInstallBtn" type="button" class="underline hover:text-emerald-300 py-1.5 px-2">📲 Install App</button>
               </div>
@@ -232,8 +232,8 @@
 
       <!-- ==================== SAVE / DATA & PWA MODAL ==================== -->
       <div id="dataModal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md">
-        <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden">
-          <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between">
+        <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden max-h-[90dvh] flex flex-col">
+          <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between shrink-0">
             <div class="flex items-center gap-2">
               <span class="text-lg">💾</span>
               <h2 class="font-display text-lg font-bold text-white">Save Data & App</h2>
@@ -241,7 +241,7 @@
             <button id="closeDataModalBtn" type="button" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm flex items-center justify-center">✕</button>
           </div>
 
-          <div class="p-4 space-y-3.5">
+          <div class="p-4 space-y-3.5 overflow-y-auto scroll-deck">
             <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 text-xs space-y-1">
               <div class="flex items-center justify-between">
                 <span class="text-slate-400">Browser Auto-Save:</span>
@@ -252,6 +252,9 @@
                 <span class="font-mono text-slate-300">biteEmpireSave_v1</span>
               </div>
             </div>
+
+            <!-- Inline Import / Save Status Banner -->
+            <div id="dataModalStatusBanner" class="hidden rounded-xl px-3 py-2 text-xs font-bold border"></div>
 
             <div class="grid grid-cols-1 gap-2">
               <button id="forceSaveBtn" type="button"
@@ -266,7 +269,24 @@
                 </button>
                 <button id="importSaveBtn" type="button"
                   class="touch-target px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-bold text-xs flex items-center justify-center gap-1.5 transition">
-                  <span>⬆️ Import .JSON</span>
+                  <span>⬆️ Import File</span>
+                </button>
+              </div>
+
+              <!-- Direct Paste Save JSON Fallback (Works reliably in all Android/iOS standalone PWAs) -->
+              <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300">📋 Paste or Copy Save JSON</span>
+                  <button id="copySaveJsonBtn" type="button"
+                    class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-[10px] font-extrabold transition active:scale-95">
+                    Copy Current Save
+                  </button>
+                </div>
+                <textarea id="pasteSaveTextarea" rows="3" placeholder='Paste your exported BiteEmpire JSON here and tap "Load Pasted JSON"...'
+                  class="w-full bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none rounded-xl p-2.5 text-[11px] font-mono text-slate-200 placeholder-slate-500 resize-none"></textarea>
+                <button id="loadPastedSaveBtn" type="button"
+                  class="touch-target w-full px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 transition active:scale-98">
+                  <span>📥 Load Pasted JSON</span>
                 </button>
               </div>
 
@@ -317,28 +337,8 @@
         </div>
       </div>
 
-      <!-- Hidden file input for Save Import -->
-      <input id="saveFileInput" type="file" accept=".json,application/json" class="hidden" />
-
-      <!-- ==================== MAIN MOBILE-FIRST GAME INTERFACE ==================== -->
-      <div id="gameApp" class="hidden flex-col flex-1 min-h-0 w-full">
-
-        <!-- COMPACT 2-ROW TOP HUD -->
-        <header class="bg-slate-900/95 border-b border-slate-800/90 px-3 pt-2.5 pb-2 shrink-0 space-y-2">
-          <!-- Row 1: Chain Brand, Active Store Pill & Utility Actions -->
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <div id="hudBrandBadge" class="w-9 h-9 rounded-xl flex items-center justify-center text-lg shadow-md shrink-0" style="background: var(--brand-primary);">
-                🍔
-              </div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <h1 id="hudChainName" class="font-display text-base font-bold text-white leading-none truncate">Nova Burger Co.</h1>
-                  <span id="saveStatusBadge" class="inline-flex items-center gap-1 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Saved
-                  </span>
-                </div>
-                <div class="flex items-center gap-1.5 mt-1 text-[11px] text-slate-400">
+      <!-- Offscreen (not display:none) file input so mobile WebViews reliably open & dispatch change -->
+      <input id="saveFileInput" type="file" accept=".json,application/json,text/plain,*/*" class="sr-only" tabindex="-1" />
                   <span id="hudStorePill" class="font-extrabold text-amber-300">Store #1</span>
                   <span>•</span>
                   <span>Stores: <strong id="hudLocationCount" class="text-slate-200">1</strong></span>
@@ -765,6 +765,9 @@
     };
 
     // --- 3B. BROWSER STORAGE (localStorage) SAVE, LOAD & BACKUP ---
+    const SAVE_STORAGE_KEY = 'biteEmpireSave_v1';
+    const MAX_OFFLINE_SECONDS = 7200;
+
     function buildSavePayload() {
       return {
         version: 1,
@@ -825,39 +828,95 @@
       }
     }
 
-    function applyLoadedSaveData(data, grantOfflineEarnings = true) {
-      if (!data || !Array.isArray(data.locations) || data.locations.length === 0) return false;
-      if (!MENU_CONCEPTS[data.menuType]) data.menuType = 'burgers';
+    function setDataModalBanner(message, type = 'emerald') {
+      const banner = document.getElementById('dataModalStatusBanner');
+      if (!banner) return;
+      if (!message) {
+        banner.classList.add('hidden');
+        banner.textContent = '';
+        return;
+      }
+      banner.className = type === 'rose'
+        ? 'rounded-xl px-3 py-2 text-xs font-bold border bg-rose-950/90 border-rose-500/50 text-rose-200'
+        : 'rounded-xl px-3 py-2 text-xs font-bold border bg-emerald-950/90 border-emerald-500/50 text-emerald-200';
+      banner.textContent = message;
+      banner.classList.remove('hidden');
+    }
 
-      state.chainName = String(data.chainName || 'Nova Burger Co.').slice(0, 24);
-      state.menuType = data.menuType;
-      state.primaryColor = data.primaryColor || '#ef4444';
-      state.secondaryColor = data.secondaryColor || '#f59e0b';
+    function normalizeAndImportSave(rawInput, grantOfflineEarnings = false) {
+      let data = rawInput;
+
+      // Support raw JSON strings (including double-stringified localStorage strings)
+      for (let depth = 0; depth < 2 && typeof data === 'string'; depth++) {
+        const trimmed = data.trim().replace(/^\uFEFF/, '');
+        if (!trimmed) return { ok: false, error: 'Save data is empty.' };
+        try {
+          data = JSON.parse(trimmed);
+        } catch (err) {
+          return { ok: false, error: 'Invalid JSON syntax. Make sure you copied the entire save text.' };
+        }
+      }
+
+      if (!data || typeof data !== 'object') {
+        return { ok: false, error: 'Save data is not a valid object.' };
+      }
+
+      // Unwrap common wrapper keys ({ data: ... }, { save: ... }, { biteEmpireSave_v1: ... })
+      if (!Array.isArray(data.locations)) {
+        if (data.data && typeof data.data === 'object') data = data.data;
+        else if (data.save && typeof data.save === 'object') data = data.save;
+        else if (data[SAVE_STORAGE_KEY]) {
+          return normalizeAndImportSave(data[SAVE_STORAGE_KEY], grantOfflineEarnings);
+        }
+      }
+
+      if (!Array.isArray(data.locations) || data.locations.length === 0) {
+        return { ok: false, error: 'Save file is missing franchise locations.' };
+      }
+
+      const resolvedMenuType = MENU_CONCEPTS[data.menuType] ? data.menuType : 'burgers';
+      const resolvedChainName = String(data.chainName || data.brandName || 'Nova Burger Co.').trim().slice(0, 24) || 'Nova Burger Co.';
+      const resolvedPrimary = (data.colors && data.colors.primary) || data.primaryColor || '#ef4444';
+      const resolvedSecondary = (data.colors && data.colors.secondary) || data.secondaryColor || '#f59e0b';
+      const resolvedSpeed = [1, 2, 3].includes(Number(data.gameSpeed || data.speed)) ? Number(data.gameSpeed || data.speed) : 1;
+
+      if (typeof data.soundEnabled === 'boolean') {
+        sfx.enabled = data.soundEnabled;
+        const soundBtn = document.getElementById('soundToggleBtn');
+        if (soundBtn) soundBtn.textContent = sfx.enabled ? '🔊' : '🔇';
+      }
+
+      state.chainName = resolvedChainName;
+      state.menuType = resolvedMenuType;
+      state.primaryColor = resolvedPrimary;
+      state.secondaryColor = resolvedSecondary;
       state.cash = Math.max(0, Number(data.cash) || 0);
-      state.gameSpeed = [1, 2, 3].includes(data.gameSpeed) ? data.gameSpeed : 1;
+      state.gameSpeed = resolvedSpeed;
 
       state.locations = data.locations.map((raw, idx) => {
+        const safeRaw = (raw && typeof raw === 'object') ? raw : {};
+        const upg = (safeRaw.upgrades && typeof safeRaw.upgrades === 'object') ? safeRaw.upgrades : safeRaw;
         const template = getNextLocationMeta(idx);
         const isFuture = idx >= 1;
         return {
           id: idx + 1,
           index: idx,
-          name: raw.name || template.name,
-          district: raw.district || template.district,
+          name: safeRaw.name || template.name,
+          district: safeRaw.district || template.district,
           isFutureLocation: isFuture,
-          totalEarned: Math.max(0, Number(raw.totalEarned) || 0),
-          menuLevel: Math.min(5, Math.max(1, Number(raw.menuLevel) || 1)),
-          orderSpeedLevel: Math.min(10, Math.max(1, Number(raw.orderSpeedLevel) || 1)),
-          cookTimeLevel: Math.min(10, Math.max(1, Number(raw.cookTimeLevel) || 1)),
-          marketingLevel: isFuture ? Math.min(10, Math.max(1, Number(raw.marketingLevel) || 1)) : 0,
-          buildingLevel: isFuture ? Math.min(8, Math.max(1, Number(raw.buildingLevel) || 1)) : 0
+          totalEarned: Math.max(0, Number(safeRaw.totalEarned) || 0),
+          menuLevel: Math.min(5, Math.max(1, Number(upg.menuLevel) || 1)),
+          orderSpeedLevel: Math.min(10, Math.max(1, Number(upg.orderSpeedLevel) || 1)),
+          cookTimeLevel: Math.min(10, Math.max(1, Number(upg.cookTimeLevel) || 1)),
+          marketingLevel: isFuture ? Math.min(10, Math.max(1, Number(upg.marketingLevel) || 1)) : 0,
+          buildingLevel: isFuture ? Math.min(8, Math.max(1, Number(upg.buildingLevel) || 1)) : 0
         };
       });
 
       state.activeLocationIndex = Math.min(state.locations.length - 1, Math.max(0, Number(data.activeLocationIndex) || 0));
       state.started = true;
 
-      // Calculate modest offline earnings (35% efficiency, capped at 2 hours)
+      // Calculate modest offline earnings when restoring from browser storage on startup
       let offlineEarned = 0;
       if (grantOfflineEarnings && data.savedAt) {
         const elapsedSec = Math.min(MAX_OFFLINE_SECONDS, Math.max(0, (Date.now() - Number(data.savedAt)) / 1000));
@@ -881,7 +940,6 @@
       if (wmIcon) wmIcon.textContent = MENU_CONCEPTS[state.menuType].icon;
       if (wmTitle) wmTitle.textContent = state.chainName;
 
-      // Sync Speed Button UI
       syncSpeedButtonUI();
 
       document.getElementById('setupScreen').classList.add('hidden');
@@ -893,10 +951,18 @@
       renderAllUI();
       saveGame(true);
 
-      if (offlineEarned > 0) {
-        showToast(`👋 Welcome back! Your stores earned ${formatMoney(offlineEarned)} while away!`, 'emerald');
+      return { ok: true, offlineEarned };
+    }
+
+    function applyLoadedSaveData(data, grantOfflineEarnings = true) {
+      const result = normalizeAndImportSave(data, grantOfflineEarnings);
+      if (!result.ok) return false;
+
+      if (result.offlineEarned > 0) {
+        showToast(`👋 Welcome back! Your stores earned ${formatMoney(result.offlineEarned)} while away!`, 'emerald');
       } else {
-        showToast(`✅ Restored ${state.chainName} (${state.locations.length} location${state.locations.length > 1 ? 's' : ''})!`, 'emerald');
+        const activeStoreNum = state.activeLocationIndex + 1;
+        showToast(`✅ Save imported! Welcome back to ${state.chainName} (Store #${activeStoreNum})`, 'emerald');
       }
       return true;
     }
@@ -905,8 +971,7 @@
       try {
         const raw = localStorage.getItem(SAVE_STORAGE_KEY);
         if (!raw) return false;
-        const parsed = JSON.parse(raw);
-        return applyLoadedSaveData(parsed, true);
+        return applyLoadedSaveData(raw, true);
       } catch (err) {
         console.warn('Failed to parse saved franchise:', err);
         return false;
@@ -2138,12 +2203,87 @@
       e.currentTarget.textContent = sfx.enabled ? '🔊' : '🔇';
     });
 
-    function openImportPicker() {
+    // Save Data Modal & File / Paste Import Wiring
+    const dataModal = document.getElementById('dataModal');
+    const saveFileInput = document.getElementById('saveFileInput');
+    const pasteSaveTextarea = document.getElementById('pasteSaveTextarea');
+
+    function openDataModal(focusPaste = false) {
+      setDataModalBanner('');
+      document.getElementById('resetConfirmBox').classList.add('hidden');
+      updateSaveIndicator();
+      dataModal.classList.remove('hidden');
+      if (focusPaste && pasteSaveTextarea) {
+        setTimeout(() => pasteSaveTextarea.focus(), 50);
+      }
+    }
+
+    document.getElementById('openDataModalBtn').addEventListener('click', () => openDataModal(false));
+    document.getElementById('closeDataModalBtn').addEventListener('click', () => {
+      setDataModalBanner('');
+      dataModal.classList.add('hidden');
+    });
+
+    document.getElementById('forceSaveBtn').addEventListener('click', () => {
+      saveGame(false);
+      setDataModalBanner('💾 Progress saved to browser storage!', 'emerald');
+    });
+
+    document.getElementById('exportSaveBtn').addEventListener('click', () => {
+      if (!state.started || state.locations.length === 0) {
+        setDataModalBanner('Open your first location before exporting a save.', 'rose');
+        return;
+      }
+      saveGame(true);
+      const jsonStr = JSON.stringify(buildSavePayload(), null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeName = state.chainName.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'bite-empire';
+      a.href = url;
+      a.download = `${safeName}-save.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setDataModalBanner('⬇️ Save JSON file downloaded!', 'emerald');
+      showToast('⬇️ Save backup exported!', 'emerald');
+    });
+
+    document.getElementById('copySaveJsonBtn').addEventListener('click', () => {
+      if (!state.started || state.locations.length === 0) {
+        setDataModalBanner('Open your first location before copying save data.', 'rose');
+        return;
+      }
+      saveGame(true);
+      const jsonStr = JSON.stringify(buildSavePayload());
+      if (pasteSaveTextarea) {
+        pasteSaveTextarea.value = jsonStr;
+        pasteSaveTextarea.focus();
+        pasteSaveTextarea.select();
+      }
+      let copied = false;
+      try {
+        copied = document.execCommand('copy');
+      } catch (err) {
+        copied = false;
+      }
+      if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(jsonStr).catch(() => {});
+      }
+      setDataModalBanner('📋 Save JSON copied to clipboard & placed in box below!', 'emerald');
+    });
+
+    function triggerImportFilePicker() {
+      setDataModalBanner('');
       saveFileInput.value = '';
       saveFileInput.click();
     }
-    document.getElementById('importSaveBtn').addEventListener('click', openImportPicker);
-    document.getElementById('setupImportBtn').addEventListener('click', openImportPicker);
+
+    document.getElementById('importSaveBtn').addEventListener('click', triggerImportFilePicker);
+    document.getElementById('setupImportBtn').addEventListener('click', () => {
+      openDataModal(true);
+    });
 
     saveFileInput.addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
@@ -2151,17 +2291,43 @@
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const parsed = JSON.parse(String(reader.result));
-          if (applyLoadedSaveData(parsed, false)) {
+          const result = normalizeAndImportSave(String(reader.result || ''), false);
+          if (result.ok) {
+            setDataModalBanner('');
             dataModal.classList.add('hidden');
+            const activeStoreNum = state.activeLocationIndex + 1;
+            showToast(`✅ Save imported! Welcome back to ${state.chainName} (Store #${activeStoreNum})`, 'emerald');
           } else {
-            showToast('Invalid BiteEmpire save file.', 'amber');
+            openDataModal(false);
+            setDataModalBanner(`⚠️ ${result.error}`, 'rose');
           }
         } catch (err) {
-          showToast('Could not read JSON save file.', 'amber');
+          openDataModal(false);
+          setDataModalBanner('⚠️ Could not read save file. Try pasting the JSON below.', 'rose');
+        } finally {
+          saveFileInput.value = '';
         }
       };
+      reader.onerror = () => {
+        saveFileInput.value = '';
+        openDataModal(true);
+        setDataModalBanner('⚠️ Browser blocked file read. Paste your save JSON below instead.', 'rose');
+      };
       reader.readAsText(file);
+    });
+
+    document.getElementById('loadPastedSaveBtn').addEventListener('click', () => {
+      const rawText = pasteSaveTextarea ? pasteSaveTextarea.value : '';
+      const result = normalizeAndImportSave(rawText, false);
+      if (result.ok) {
+        pasteSaveTextarea.value = '';
+        setDataModalBanner('');
+        dataModal.classList.add('hidden');
+        const activeStoreNum = state.activeLocationIndex + 1;
+        showToast(`✅ Save imported! Welcome back to ${state.chainName} (Store #${activeStoreNum})`, 'emerald');
+      } else {
+        setDataModalBanner(`⚠️ ${result.error}`, 'rose');
+      }
     });
 
     // Reset Franchise Flow
