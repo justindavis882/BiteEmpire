@@ -20,538 +20,431 @@
       --brand-primary: #ef4444;
       --brand-secondary: #f59e0b;
     }
-    * {
-      box-sizing: border-box;
-    }
     html, body {
-      height: 100%;
       min-height: 100dvh;
-      margin: 0;
       font-family: 'Plus Jakarta Sans', sans-serif;
       background-color: #020617;
       color: #f8fafc;
-      overflow: hidden;
+      overflow-x: hidden;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
     }
+
+    /* Expanded ambient backdrop on larger screens */
+    @media (min-width: 768px) {
+      body {
+        background:
+          radial-gradient(circle at 12% 10%, color-mix(in srgb, var(--brand-primary) 22%, transparent), transparent 42%),
+          radial-gradient(circle at 88% 85%, color-mix(in srgb, var(--brand-secondary) 18%, transparent), transparent 46%),
+          linear-gradient(180deg, #020617 0%, #060b19 55%, #020617 100%);
+      }
+    }
+
     button, input {
       touch-action: manipulation;
     }
     .touch-target {
       min-height: 44px;
     }
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
-    }
     .font-display {
       font-family: 'Fredoka', sans-serif;
     }
-    /* Ambient Desktop Backdrop surrounding the centered mobile frame */
-    .desktop-stage {
-      position: relative;
-      width: 100vw;
-      height: 100dvh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background:
-        radial-gradient(circle at 20% 20%, color-mix(in srgb, var(--brand-primary) 18%, transparent), transparent 48%),
-        radial-gradient(circle at 80% 80%, color-mix(in srgb, var(--brand-secondary) 16%, transparent), transparent 48%),
-        #020617;
-    }
-    .desktop-stage::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
-      background-size: 36px 36px;
-      pointer-events: none;
-    }
-    /* Mobile-First Portrait App Shell */
-    .phone-shell {
-      position: relative;
-      width: 100%;
-      height: 100dvh;
-      max-width: 460px;
-      background-color: #090d1a;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
-      padding-left: env(safe-area-inset-left);
-      padding-right: env(safe-area-inset-right);
-    }
-    @media (min-width: 520px) {
-      .desktop-stage {
-        padding: 16px;
-      }
-      .phone-shell {
-        height: min(920px, calc(100dvh - 32px));
-        border-radius: 30px;
-        border: 1px solid rgba(148, 163, 184, 0.22);
-        box-shadow:
-          0 25px 70px -12px rgba(0, 0, 0, 0.85),
-          0 0 0 1px rgba(15, 23, 42, 0.9);
-      }
-    }
-    /* Custom scrollbar for upgrade panels */
     ::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
+      width: 6px;
+      height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.4);
+      background: rgba(15, 23, 42, 0.6);
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.3);
+      background: rgba(148, 163, 184, 0.35);
       border-radius: 9999px;
     }
-    .scroll-deck {
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior-y: contain;
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.55);
     }
     @keyframes pulseGlow {
       0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.45); }
-      50% { box-shadow: 0 0 0 7px rgba(250, 204, 21, 0); }
+      50% { box-shadow: 0 0 0 8px rgba(250, 204, 21, 0); }
     }
     .expand-ready {
       animation: pulseGlow 2s infinite;
     }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100">
-  <div class="desktop-stage">
-    <!-- Subtle Ambient Brand Watermark visible only on wide desktop margins -->
-    <div class="hidden xl:flex pointer-events-none select-none fixed left-8 bottom-8 items-center gap-3 opacity-35">
-      <div id="ambientWatermarkIcon" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl bg-slate-900 border border-slate-800">🍔</div>
-      <div>
-        <div id="ambientWatermarkTitle" class="font-display text-lg font-bold text-slate-300">BiteEmpire</div>
-        <div class="text-xs text-slate-500 font-semibold">Mobile-First Tycoon Edition</div>
+<body class="min-h-dvh flex flex-col text-slate-100">
+
+  <!-- ==================== BRAND SETUP MODAL / SCREEN ==================== -->
+  <div id="setupScreen" class="fixed inset-0 z-50 flex items-start md:items-center justify-center p-2.5 sm:p-4 bg-slate-950/95 backdrop-blur-md overflow-y-auto">
+    <div class="w-full max-w-[460px] md:max-w-3xl bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden my-auto">
+      <div id="setupBanner" class="px-4 py-4 sm:px-8 sm:py-7 transition-colors duration-300" style="background: linear-gradient(135deg, #ef4444 0%, #f59e0b 100%);">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <span class="inline-block px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider bg-black/25 text-white rounded-full mb-2">Franchise Founder</span>
+            <h1 class="font-display text-2xl sm:text-4xl font-bold text-white drop-shadow-sm">Launch Your Fast Food Empire</h1>
+            <p class="text-white/90 text-xs sm:text-base mt-1">Customize your brand identity, pick your signature menu, and open your flagship store.</p>
+          </div>
+          <div id="setupPreviewIcon" class="flex w-13 h-13 sm:w-16 sm:h-16 rounded-2xl bg-white/20 backdrop-blur-sm items-center justify-center text-3xl sm:text-4xl shadow-inner shrink-0">
+            🍔
+          </div>
+        </div>
       </div>
-    </div>
 
-    <div class="phone-shell">
+      <div class="p-3.5 sm:p-8 space-y-4 sm:space-y-6">
+        <!-- Step 1: Chain Name -->
+        <div>
+          <label for="chainNameInput" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">1. Fast Food Chain Name</label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="chainNameInput" type="text" maxlength="24" value="Nova Burger Co." placeholder="Enter your chain name..."
+              class="touch-target flex-1 bg-slate-800/90 border border-slate-700 focus:border-amber-400 focus:outline-none rounded-xl px-4 py-3 text-base font-bold text-white placeholder-slate-500 transition" />
+            <button id="randomNameBtn" type="button"
+              class="touch-target px-4 py-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-sm font-semibold text-slate-200 transition active:scale-95">
+              🎲 Randomize
+            </button>
+          </div>
+        </div>
 
-      <!-- ==================== BRAND SETUP MODAL / SCREEN ==================== -->
-      <div id="setupScreen" class="absolute inset-0 z-50 flex flex-col bg-slate-950 overflow-y-auto scroll-deck">
-        <div class="w-full flex-1 flex flex-col">
-          <!-- Top Banner -->
-          <div id="setupBanner" class="px-5 py-6 transition-colors duration-300 shrink-0" style="background: linear-gradient(135deg, #ef4444 0%, #f59e0b 100%);">
+        <!-- Step 2: Menu Type -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">2. Signature Menu Concept</label>
+          <div id="menuTypeGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3"></div>
+        </div>
+
+        <!-- Step 3: Brand Colors -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">3. Brand Colors (Floor, Counters & Signage)</label>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 bg-slate-800/50 p-3.5 sm:p-4 rounded-2xl border border-slate-800">
             <div class="flex items-center justify-between gap-3">
               <div>
-                <span class="inline-block px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider bg-black/25 text-white rounded-full mb-1.5">Franchise Founder</span>
-                <h1 class="font-display text-2xl font-bold text-white leading-tight drop-shadow-sm">Launch Your Fast Food Empire</h1>
-                <p class="text-white/90 text-xs mt-1 leading-snug">Customize your brand, pick your menu, and open your first store.</p>
+                <div class="text-sm font-bold text-white">Primary Color</div>
+                <div class="text-xs text-slate-400">Counters, Signage & Accents</div>
               </div>
-              <div id="setupPreviewIcon" class="flex w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm items-center justify-center text-3xl shadow-inner shrink-0">
-                🍔
+              <input id="primaryColorPicker" type="color" value="#ef4444" class="w-11 h-11 rounded-xl cursor-pointer bg-transparent border-0" />
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-bold text-white">Secondary Color</div>
+                <div class="text-xs text-slate-400">Booths, Trim & Highlights</div>
               </div>
+              <input id="secondaryColorPicker" type="color" value="#f59e0b" class="w-11 h-11 rounded-xl cursor-pointer bg-transparent border-0" />
             </div>
           </div>
 
-          <div class="p-4 space-y-5 flex-1">
-            <!-- Step 1: Chain Name -->
-            <div>
-              <label for="chainNameInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">1. Fast Food Chain Name</label>
-              <div class="flex gap-2">
-                <input id="chainNameInput" type="text" maxlength="24" value="Nova Burger Co." placeholder="Enter chain name..."
-                  class="touch-target flex-1 min-w-0 bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm font-bold text-white placeholder-slate-500 transition" />
-                <button id="randomNameBtn" type="button"
-                  class="touch-target px-3.5 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-bold text-slate-200 transition active:scale-95 shrink-0">
-                  🎲 Random
-                </button>
-              </div>
-            </div>
-
-            <!-- Step 2: Menu Type -->
-            <div>
-              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">2. Signature Menu Concept</label>
-              <div id="menuTypeGrid" class="grid grid-cols-1 gap-2.5">
-                <!-- Populated by JS -->
-              </div>
-            </div>
-
-            <!-- Step 3: Brand Colors -->
-            <div>
-              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">3. Brand Colors</label>
-              <div class="grid grid-cols-2 gap-2.5 bg-slate-900/90 p-3 rounded-2xl border border-slate-800">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="min-w-0">
-                    <div class="text-xs font-bold text-white">Primary</div>
-                    <div class="text-[10px] text-slate-400 truncate">Counters & Signs</div>
-                  </div>
-                  <input id="primaryColorPicker" type="color" value="#ef4444" class="w-10 h-10 rounded-xl cursor-pointer bg-transparent border-0 shrink-0" />
-                </div>
-                <div class="flex items-center justify-between gap-2">
-                  <div class="min-w-0">
-                    <div class="text-xs font-bold text-white">Secondary</div>
-                    <div class="text-[10px] text-slate-400 truncate">Booths & Trim</div>
-                  </div>
-                  <input id="secondaryColorPicker" type="color" value="#f59e0b" class="w-10 h-10 rounded-xl cursor-pointer bg-transparent border-0 shrink-0" />
-                </div>
-              </div>
-
-              <!-- Quick Color Presets -->
-              <div class="grid grid-cols-2 gap-2 mt-2.5">
-                <button type="button" data-p="#ef4444" data-s="#f59e0b" class="color-preset touch-target px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold flex items-center gap-2 transition">
-                  <span class="w-3 h-3 rounded-full bg-red-500 shrink-0"></span><span class="w-3 h-3 rounded-full bg-amber-500 shrink-0"></span><span class="truncate">Red & Gold</span>
-                </button>
-                <button type="button" data-p="#10b981" data-s="#06b6d4" class="color-preset touch-target px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold flex items-center gap-2 transition">
-                  <span class="w-3 h-3 rounded-full bg-emerald-500 shrink-0"></span><span class="w-3 h-3 rounded-full bg-cyan-500 shrink-0"></span><span class="truncate">Mint & Teal</span>
-                </button>
-                <button type="button" data-p="#3b82f6" data-s="#f97316" class="color-preset touch-target px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold flex items-center gap-2 transition">
-                  <span class="w-3 h-3 rounded-full bg-blue-500 shrink-0"></span><span class="w-3 h-3 rounded-full bg-orange-500 shrink-0"></span><span class="truncate">Blue & Blaze</span>
-                </button>
-                <button type="button" data-p="#ec4899" data-s="#8b5cf6" class="color-preset touch-target px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold flex items-center gap-2 transition">
-                  <span class="w-3 h-3 rounded-full bg-pink-500 shrink-0"></span><span class="w-3 h-3 rounded-full bg-violet-500 shrink-0"></span><span class="truncate">Neon Diner</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Launch Button -->
-            <div class="pt-1 pb-4 space-y-2.5">
-              <button id="openFirstLocationBtn" type="button"
-                class="touch-target w-full py-3.5 px-4 rounded-2xl font-display text-lg font-bold text-white shadow-xl transition active:scale-98 flex items-center justify-center gap-2 cursor-pointer"
-                style="background: linear-gradient(135deg, #ef4444 0%, #f59e0b 100%);">
-                <span>🏪 Open Location #1</span>
-              </button>
-              <div class="flex items-center justify-center gap-3 text-xs text-slate-400">
-                <button id="setupImportBtn" type="button" class="underline hover:text-amber-300 py-1.5 px-2">📂 Import / Paste Save</button>
-                <span>•</span>
-                <button id="setupInstallBtn" type="button" class="underline hover:text-emerald-300 py-1.5 px-2">📲 Install App</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ==================== SAVE / DATA & PWA MODAL ==================== -->
-      <div id="dataModal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md">
-        <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden max-h-[90dvh] flex flex-col">
-          <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between shrink-0">
-            <div class="flex items-center gap-2">
-              <span class="text-lg">💾</span>
-              <h2 class="font-display text-lg font-bold text-white">Save Data & App</h2>
-            </div>
-            <button id="closeDataModalBtn" type="button" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm flex items-center justify-center">✕</button>
-          </div>
-
-          <div class="p-4 space-y-3.5 overflow-y-auto scroll-deck">
-            <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 text-xs space-y-1">
-              <div class="flex items-center justify-between">
-                <span class="text-slate-400">Browser Auto-Save:</span>
-                <span id="modalLastSavedText" class="font-bold text-emerald-400">Active</span>
-              </div>
-              <div class="flex items-center justify-between">
-                <span class="text-slate-400">Storage Key:</span>
-                <span class="font-mono text-slate-300">biteEmpireSave_v1</span>
-              </div>
-            </div>
-
-            <!-- Inline Import / Save Status Banner -->
-            <div id="dataModalStatusBanner" class="hidden rounded-xl px-3 py-2 text-xs font-bold border"></div>
-
-            <div class="grid grid-cols-1 gap-2">
-              <button id="forceSaveBtn" type="button"
-                class="touch-target w-full px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 transition active:scale-98">
-                <span>💾 Force Save Now</span>
-              </button>
-
-              <div class="grid grid-cols-2 gap-2">
-                <button id="exportSaveBtn" type="button"
-                  class="touch-target px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-bold text-xs flex items-center justify-center gap-1.5 transition">
-                  <span>⬇️ Export .JSON</span>
-                </button>
-                <button id="importSaveBtn" type="button"
-                  class="touch-target px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-bold text-xs flex items-center justify-center gap-1.5 transition">
-                  <span>⬆️ Import File</span>
-                </button>
-              </div>
-
-              <!-- Direct Paste Save JSON Fallback (Works reliably in all Android/iOS standalone PWAs) -->
-              <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 space-y-2">
-                <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300">📋 Paste or Copy Save JSON</span>
-                  <button id="copySaveJsonBtn" type="button"
-                    class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-[10px] font-extrabold transition active:scale-95">
-                    Copy Current Save
-                  </button>
-                </div>
-                <textarea id="pasteSaveTextarea" rows="3" placeholder='Paste your exported BiteEmpire JSON here and tap "Load Pasted JSON"...'
-                  class="w-full bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none rounded-xl p-2.5 text-[11px] font-mono text-slate-200 placeholder-slate-500 resize-none"></textarea>
-                <button id="loadPastedSaveBtn" type="button"
-                  class="touch-target w-full px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 transition active:scale-98">
-                  <span>📥 Load Pasted JSON</span>
-                </button>
-              </div>
-
-              <button id="modalInstallAppBtn" type="button"
-                class="touch-target w-full px-4 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-200 font-bold text-xs flex items-center justify-center gap-2 transition">
-                <span>📲 Install BiteEmpire App</span>
-              </button>
-
-              <button id="checkUpdateBtn" type="button"
-                class="touch-target w-full px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-200 font-bold text-xs flex items-center justify-center gap-2 transition">
-                <span>🔄 Check for App Update (Keeps Save)</span>
-              </button>
-            </div>
-
-            <!-- Two-step inline Reset Confirmation -->
-            <div class="pt-2 border-t border-slate-800">
-              <button id="resetInitBtn" type="button"
-                class="touch-target w-full px-4 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/30 text-rose-300 font-bold text-xs transition">
-                🗑️ Reset Franchise & Start Over
-              </button>
-              <div id="resetConfirmBox" class="hidden mt-2 p-3 rounded-xl bg-rose-950/90 border border-rose-500/50 space-y-2">
-                <p class="text-xs text-rose-200 font-semibold">Erase your current franchise and return to brand setup?</p>
-                <div class="flex gap-2">
-                  <button id="resetConfirmYesBtn" type="button" class="touch-target flex-1 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs">Yes, Erase</button>
-                  <button id="resetConfirmNoBtn" type="button" class="touch-target flex-1 py-2 rounded-lg bg-slate-800 text-slate-200 font-bold text-xs">Cancel</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ==================== PWA INSTALL HELP MODAL ==================== -->
-      <div id="installHelpModal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md">
-        <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-3.5 shadow-2xl">
-          <div class="flex items-center justify-between">
-            <h3 class="font-display text-lg font-bold text-white">📲 Install BiteEmpire</h3>
-            <button id="closeInstallHelpBtn" type="button" class="w-10 h-10 rounded-xl bg-slate-800 text-slate-300 font-bold text-sm flex items-center justify-center">✕</button>
-          </div>
-          <p class="text-xs text-slate-300 leading-relaxed">
-            Add <strong class="text-white">BiteEmpire</strong> to your home screen for full-screen gameplay and offline saves:
-          </p>
-          <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3 space-y-2 text-xs text-slate-300">
-            <div><strong class="text-amber-400">iPhone / iPad:</strong> Tap <span class="px-1.5 py-0.5 rounded bg-slate-800 text-white font-bold">Share</span> → <strong class="text-white">"Add to Home Screen"</strong>.</div>
-            <div><strong class="text-emerald-400">Android:</strong> Tap <span class="px-1.5 py-0.5 rounded bg-slate-800 text-white font-bold">⋮ Menu</span> → <strong class="text-white">"Install app"</strong>.</div>
-          </div>
-          <button id="gotItInstallBtn" type="button" class="touch-target w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-sm">Got It!</button>
-        </div>
-      </div>
-
-      <!-- Offscreen (not display:none) file input so mobile WebViews reliably open & dispatch change -->
-      <input id="saveFileInput" type="file" accept=".json,application/json,text/plain,*/*" class="sr-only" tabindex="-1" />
-                  <span id="hudStorePill" class="font-extrabold text-amber-300">Store #1</span>
-                  <span>•</span>
-                  <span>Stores: <strong id="hudLocationCount" class="text-slate-200">1</strong></span>
-                  <span>•</span>
-                  <span>Menu: <strong id="hudActiveMenuCount" class="text-slate-200">1/5</strong></span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Compact 40x40 Touch Utility Controls -->
-            <div class="flex items-center gap-1 shrink-0">
-              <button id="cycleSpeedBtn" type="button" title="Cycle Simulation Speed"
-                class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs flex items-center justify-center shadow active:scale-95 transition">
-                1x
-              </button>
-              <button id="soundToggleBtn" type="button" title="Toggle Sound"
-                class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm flex items-center justify-center active:scale-95 transition">
-                🔊
-              </button>
-              <button id="headerInstallBtn" type="button" title="Install PWA"
-                class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-500/30 text-sky-300 text-sm flex items-center justify-center active:scale-95 transition">
-                📲
-              </button>
-              <button id="openDataModalBtn" type="button" title="Save & Backup"
-                class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm flex items-center justify-center active:scale-95 transition">
-                💾
-              </button>
-            </div>
-          </div>
-
-          <!-- Row 2: Crisp Tabular Metrics Strip (Cash | Rev/Sec | Guests) -->
-          <div class="grid grid-cols-12 gap-1.5">
-            <div class="col-span-5 bg-slate-950/90 border border-emerald-500/30 rounded-xl px-2.5 py-1.5 flex flex-col justify-center">
-              <span class="text-[9px] font-extrabold uppercase tracking-wider text-emerald-400 leading-none">Cash</span>
-              <span id="hudCash" class="font-display text-lg font-bold text-emerald-300 tabular-nums leading-tight mt-0.5 truncate">$120</span>
-            </div>
-            <div class="col-span-4 bg-slate-950/90 border border-slate-800 rounded-xl px-2.5 py-1.5 flex flex-col justify-center">
-              <span class="text-[9px] font-extrabold uppercase tracking-wider text-amber-400 leading-none">Income</span>
-              <span id="hudRevPerSec" class="font-display text-base font-bold text-white tabular-nums leading-tight mt-0.5 truncate">$0.0/s</span>
-            </div>
-            <div class="col-span-3 bg-slate-950/90 border border-slate-800 rounded-xl px-2 py-1.5 flex flex-col justify-center">
-              <span class="text-[9px] font-extrabold uppercase tracking-wider text-purple-400 leading-none">Guests</span>
-              <span class="font-display text-base font-bold text-purple-300 tabular-nums leading-tight mt-0.5">
-                <span id="hudGuests">0</span><span class="text-[11px] font-sans text-slate-500">/<span id="hudMaxSeats">6</span></span>
-              </span>
-            </div>
-          </div>
-        </header>
-
-        <!-- DEDICATED 2D RESTAURANT VIEWPORT (Fixed Aspect / Generous Mobile Stage) -->
-        <section class="relative shrink-0 bg-slate-950 border-b border-slate-800 px-2.5 pt-2 pb-1.5">
-          <!-- Floating Store Switcher Overlay Bar -->
-          <div class="flex items-center justify-between gap-1.5 mb-1.5">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <button id="prevStoreBtn" type="button" aria-label="Previous Store"
-                class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 font-extrabold text-sm flex items-center justify-center active:scale-90 transition shrink-0">
-                ‹
-              </button>
-              <div class="flex items-center gap-1.5 min-w-0 bg-slate-900/90 border border-slate-800 rounded-lg px-2 py-1">
-                <span id="activeStoreBadge" class="px-1.5 py-0.5 rounded text-[10px] font-extrabold text-white shrink-0" style="background: var(--brand-primary);">#1</span>
-                <span id="activeStoreName" class="font-display text-xs font-bold text-white truncate">Downtown Flagship</span>
-                <span id="activeStoreMultiplier" class="text-[10px] font-extrabold text-amber-300 shrink-0">1.0x</span>
-              </div>
-              <button id="nextStoreBtn" type="button" aria-label="Next Store"
-                class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 font-extrabold text-sm flex items-center justify-center active:scale-90 transition shrink-0">
-                ›
-              </button>
-            </div>
-
-            <!-- Compact Dot Legend -->
-            <div class="flex items-center gap-2 text-[10px] font-bold text-slate-400 shrink-0">
-              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-purple-500"></span>Guest</span>
-              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Ord</span>
-              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-400"></span>Pick</span>
-              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Eat</span>
-            </div>
-          </div>
-
-          <!-- Responsive High-DPI Canvas Stage -->
-          <div id="canvasContainer" class="relative w-full rounded-2xl overflow-hidden bg-slate-900 border border-slate-800 shadow-inner" style="height: clamp(235px, 38dvh, 330px);">
-            <canvas id="restaurantCanvas" class="block w-full h-full"></canvas>
-            <!-- Toast Notification Overlay -->
-            <div id="toastContainer" class="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5 z-20 w-[94%]"></div>
-          </div>
-        </section>
-
-        <!-- STICKY SEGMENTED TAB BAR (Upgrades | Locations | Empire Stats) -->
-        <nav class="shrink-0 bg-slate-900/95 border-b border-slate-800 px-2.5 py-2">
-          <div class="grid grid-cols-3 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
-            <button id="tabBtnUpgrades" type="button"
-              class="touch-target rounded-lg font-extrabold text-xs flex items-center justify-center gap-1 bg-amber-500 text-slate-950 transition">
-              <span>⚡ Upgrades</span>
+          <div class="flex flex-wrap items-center gap-2 mt-3">
+            <span class="text-xs text-slate-400 mr-1">Presets:</span>
+            <button type="button" data-p="#ef4444" data-s="#f59e0b" class="color-preset px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+              <span class="w-3 h-3 rounded-full bg-red-500"></span><span class="w-3 h-3 rounded-full bg-amber-500"></span> Classic Red & Gold
             </button>
-            <button id="tabBtnLocations" type="button"
-              class="touch-target rounded-lg font-extrabold text-xs flex items-center justify-center gap-1 text-slate-300 hover:bg-slate-800 transition">
-      // Register inline Service Worker over HTTPS or localhost for offline caching & network-first updates
-      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
-        const swCode = `
-          const CACHE_NAME = 'bite-empire-v2';
+            <button type="button" data-p="#10b981" data-s="#06b6d4" class="color-preset px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+              <span class="w-3 h-3 rounded-full bg-emerald-500"></span><span class="w-3 h-3 rounded-full bg-cyan-500"></span> Fresh Mint & Teal
+            </button>
+            <button type="button" data-p="#3b82f6" data-s="#f97316" class="color-preset px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+              <span class="w-3 h-3 rounded-full bg-blue-500"></span><span class="w-3 h-3 rounded-full bg-orange-500"></span> Royal Blue & Blaze
+            </button>
+            <button type="button" data-p="#ec4899" data-s="#8b5cf6" class="color-preset px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+              <span class="w-3 h-3 rounded-full bg-pink-500"></span><span class="w-3 h-3 rounded-full bg-violet-500"></span> Neon Diner
+            </button>
+          </div>
+        </div>
 
-          self.addEventListener('install', (event) => {
-            self.skipWaiting();
-            event.waitUntil(
-              caches.open(CACHE_NAME).then((cache) => cache.addAll(['./']).catch(() => {}))
-            );
-          });
+        <div class="pt-1 space-y-2.5">
+          <button id="openFirstLocationBtn" type="button"
+            class="touch-target w-full py-4 px-5 rounded-2xl font-display text-lg sm:text-xl font-bold text-white shadow-xl transition transform hover:-translate-y-0.5 active:translate-y-0 flex flex-wrap items-center justify-center gap-2 sm:gap-3 cursor-pointer"
+            style="background: linear-gradient(135deg, #ef4444 0%, #f59e0b 100%);">
+            <span>🏪 Open First Location</span>
+            <span class="text-xs sm:text-sm font-sans font-bold bg-black/25 px-3 py-1 rounded-full">Location #1: Downtown</span>
+          </button>
+          <div class="flex items-center justify-center gap-3 text-xs text-slate-400">
+            <button id="setupImportBtn" type="button" class="underline hover:text-amber-300 py-1 px-2">📂 Import Save Backup (.json)</button>
+            <span>•</span>
+            <button id="setupInstallBtn" type="button" class="underline hover:text-emerald-300 py-1 px-2">📲 Install App (PWA)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-          self.addEventListener('activate', (event) => {
-            event.waitUntil(
-              caches.keys()
-                .then((keys) => Promise.all(
-                  keys
-                    .filter((key) => key.startsWith('bite-empire-') && key !== CACHE_NAME)
-                    .map((key) => caches.delete(key))
-                ))
-                .then(() => self.clients.claim())
-            );
-          });
+  <!-- ==================== SAVE / DATA & PWA MODAL ==================== -->
+  <div id="dataModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/90 backdrop-blur-md">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">💾</span>
+          <h2 class="font-display text-xl font-bold text-white">Save Data & App Settings</h2>
+        </div>
+        <button id="closeDataModalBtn" type="button" class="touch-target px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm">✕</button>
+      </div>
 
-          self.addEventListener('fetch', (event) => {
-            if (event.request.method !== 'GET') return;
-            const acceptHeader = event.request.headers.get('accept') || '';
-            const isHtmlNav = event.request.mode === 'navigate' || acceptHeader.includes('text/html');
+      <div class="p-5 space-y-4">
+        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 text-xs space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-400">Browser Auto-Save:</span>
+            <span id="modalLastSavedText" class="font-bold text-emerald-400">Active (Just now)</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-400">Storage Key:</span>
+            <span class="font-mono text-slate-300">biteEmpireSave_v1</span>
+          </div>
+        </div>
 
-            if (isHtmlNav) {
-              // Network-first with no-store for HTML so GitHub Pages pushes always load immediately
-              event.respondWith(
-                fetch(event.request, { cache: 'no-store' })
-                  .then((res) => {
-                    if (res && res.ok) {
-                      const copy = res.clone();
-                      caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
-                    }
-                    return res;
-                  })
-                  .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./')))
-              );
-              return;
-            }
+        <div class="grid grid-cols-1 gap-2.5">
+          <button id="forceSaveBtn" type="button"
+            class="touch-target w-full px-4 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 transition active:scale-98">
+            <span>💾 Force Save Now</span>
+          </button>
 
-            event.respondWith(
-              fetch(event.request)
-                .then((res) => {
-                  if (res && res.ok) {
-                    const copy = res.clone();
-                    caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
-                  }
-                  return res;
-                })
-                .catch(() => caches.match(event.request))
-            );
-          });
-        `;
-        try {
-          const swBlob = new Blob([swCode], { type: 'application/javascript' });
-          const swUrl = URL.createObjectURL(swBlob);
-          navigator.serviceWorker.register(swUrl).then((reg) => {
-            if (reg && typeof reg.update === 'function') {
-              reg.update().catch(() => {});
-            }
-          }).catch(() => {});
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="exportSaveBtn" type="button"
+              class="touch-target px-3 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+              <span>⬇️ Export .JSON</span>
+            </button>
+            <button id="importSaveBtn" type="button"
+              class="touch-target px-3 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+              <span>⬆️ Import .JSON</span>
+            </button>
+          </div>
 
-          let refreshing = false;
-          navigator.serviceWorker.addEventListener('controllerchange', () => {
-            if (refreshing) return;
-            refreshing = true;
-            saveGame(true);
-            window.location.reload();
-          });
-        } catch (err) {
-          // Ignore in sandboxed iframe environments
-        }
-      }
+          <button id="modalInstallAppBtn" type="button"
+            class="touch-target w-full px-4 py-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-200 font-bold text-sm flex items-center justify-center gap-2 transition">
+            <span>📲 Install BiteEmpire App</span>
+          </button>
+        </div>
 
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-      });
-    }
+        <div class="pt-2 border-t border-slate-800">
+          <button id="resetInitBtn" type="button"
+            class="touch-target w-full px-4 py-2.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/30 text-rose-300 font-bold text-xs transition">
+            🗑️ Reset Franchise & Start Over
+          </button>
+          <div id="resetConfirmBox" class="hidden mt-2 p-3 rounded-xl bg-rose-950/90 border border-rose-500/50 space-y-2">
+            <p class="text-xs text-rose-200 font-semibold">Erase your current franchise and return to brand setup?</p>
+            <div class="flex gap-2">
+              <button id="resetConfirmYesBtn" type="button" class="touch-target flex-1 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs">Yes, Erase Save</button>
+              <button id="resetConfirmNoBtn" type="button" class="touch-target flex-1 py-2 rounded-lg bg-slate-800 text-slate-200 font-bold text-xs">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-    async function forceCheckForAppUpdate() {
-      saveGame(true);
-      showToast('🔄 Checking for latest GitHub build...', 'amber');
+  <!-- ==================== PWA INSTALL HELP MODAL ==================== -->
+  <div id="installHelpModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/90 backdrop-blur-md">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-xl font-bold text-white">📲 Install BiteEmpire App</h3>
+        <button id="closeInstallHelpBtn" type="button" class="touch-target px-3 rounded-xl bg-slate-800 text-slate-300 font-bold text-sm">✕</button>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        Install <strong class="text-white">BiteEmpire</strong> to your home screen for full-screen gameplay and automatic offline saves:
+      </p>
+      <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3.5 space-y-2.5 text-xs text-slate-300">
+        <div><strong class="text-amber-400">iPhone / iPad (Safari):</strong> Tap the <span class="px-1.5 py-0.5 rounded bg-slate-800 text-white font-bold">Share</span> icon at the bottom, then select <strong class="text-white">"Add to Home Screen"</strong>.</div>
+        <div><strong class="text-emerald-400">Android (Chrome):</strong> Tap the <span class="px-1.5 py-0.5 rounded bg-slate-800 text-white font-bold">⋮ Menu</span> in the top-right and tap <strong class="text-white">"Install app"</strong> or <strong class="text-white">"Add to Home screen"</strong>.</div>
+      </div>
+      <button id="gotItInstallBtn" type="button" class="touch-target w-full py-3 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-sm">Got It!</button>
+    </div>
+  </div>
+
+  <input id="saveFileInput" type="file" accept=".json,application/json" class="hidden" />
+
+  <!-- ==================== MAIN GAME INTERFACE (MOBILE-FIRST -> EXPANDED DESKTOP) ==================== -->
+  <div id="gameApp" class="hidden flex-col min-h-dvh lg:h-dvh w-full max-w-[460px] md:max-w-[780px] lg:max-w-[1600px] mx-auto px-2 py-2 sm:p-3 lg:p-4 gap-2 sm:gap-3">
+
+    <!-- TOP HUD BAR -->
+    <header class="bg-slate-900/95 border border-slate-800 rounded-2xl px-2.5 py-2 sm:px-4 sm:py-3 shadow-lg flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <div id="hudBrandBadge" class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-lg sm:text-2xl shadow-md shrink-0" style="background: var(--brand-primary);">
+          🍔
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 id="hudChainName" class="font-display text-sm sm:text-xl font-bold text-white leading-tight truncate max-w-[125px] sm:max-w-none">Nova Burger Co.</h1>
+            <span id="saveStatusBadge" class="inline-flex items-center gap-1 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Saved
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-400 truncate">Stores: <span id="hudLocationCount" class="font-bold text-slate-200">1</span> • Menu: <span id="hudActiveMenuCount" class="font-bold text-amber-400">1/5</span></p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-3 ml-auto">
+        <div class="bg-slate-950/80 border border-emerald-500/30 rounded-xl px-2 py-1 sm:px-3.5 sm:py-2">
+          <div class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-emerald-400">Cash</div>
+          <div id="hudCash" class="font-display text-sm sm:text-2xl font-bold text-emerald-300 leading-tight">$120</div>
+        </div>
+
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-2 py-1 sm:px-3.5 sm:py-2">
+          <div class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-amber-400">Rev/Min</div>
+          <div id="hudRevPerMin" class="font-display text-xs sm:text-xl font-bold text-white leading-tight">$0/m</div>
+        </div>
+
+        <div class="hidden xl:block bg-slate-950/80 border border-slate-800 rounded-xl px-3.5 py-2">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-purple-400">In-Store Guests</div>
+          <div class="font-display text-xl font-bold text-purple-300"><span id="hudGuests">0</span> <span class="text-xs font-sans text-slate-500">/ <span id="hudMaxSeats">6</span> seats</span></div>
+        </div>
+
+        <div class="flex items-center gap-0.5 sm:gap-1 bg-slate-950/80 border border-slate-800 rounded-xl p-1">
+          <button data-speed="1" class="speed-btn min-h-[34px] sm:min-h-[36px] px-1.5 sm:px-2.5 rounded-lg text-[11px] sm:text-xs font-extrabold bg-amber-500 text-slate-950 transition">1x</button>
+          <button data-speed="2" class="speed-btn min-h-[34px] sm:min-h-[36px] px-1.5 sm:px-2.5 rounded-lg text-[11px] sm:text-xs font-extrabold text-slate-400 hover:text-white transition">2x</button>
+          <button data-speed="3" class="speed-btn min-h-[34px] sm:min-h-[36px] px-1.5 sm:px-2.5 rounded-lg text-[11px] sm:text-xs font-extrabold text-slate-400 hover:text-white transition">3x</button>
+          <div class="w-px h-4 sm:h-5 bg-slate-800 mx-0.5"></div>
+          <button id="soundToggleBtn" title="Toggle Sound Effects" class="min-h-[34px] sm:min-h-[36px] px-1.5 sm:px-2 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 transition">🔊</button>
+          <button id="headerInstallBtn" title="Install App (PWA)" class="hidden sm:inline-flex items-center justify-center min-h-[36px] px-2.5 rounded-lg text-xs font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/30 hover:bg-sky-500/30 transition">📲</button>
+          <button id="openDataModalBtn" title="Save & Backup Data" class="min-h-[34px] sm:min-h-[36px] px-2 sm:px-2.5 rounded-lg text-xs font-extrabold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">💾</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- LOCATION SWITCHER BAR (Tablet & Desktop only; Mobile uses Locations tab) -->
+    <nav id="desktopLocationNav" class="hidden md:flex bg-slate-900/90 border border-slate-800 rounded-2xl p-2 items-center gap-2 overflow-x-auto shrink-0">
+      <div id="locationTabs" class="flex items-center gap-2"></div>
+      <button id="buyNextLocationBtn" type="button"
+        class="touch-target shrink-0 ml-auto px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 border transition cursor-pointer bg-slate-800/90 border-slate-700 text-slate-300 hover:bg-slate-800">
+        <span>➕ Open Location #2</span>
+        <span id="nextLocationCostBadge" class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-extrabold">$500</span>
+      </button>
+    </nav>
+
+    <!-- MAIN WORKSPACE: Stacked column on mobile (<1024px), 12-col split on desktop (>=1024px) -->
+    <div class="flex-1 flex flex-col lg:grid lg:grid-cols-12 gap-2 sm:gap-3 items-stretch min-h-0">
+
+      <!-- RESTAURANT 2D STAGE -->
+      <section class="lg:col-span-8 bg-slate-900/95 border border-slate-800 rounded-2xl p-2 sm:p-3 flex flex-col shadow-xl shrink-0 lg:shrink lg:min-h-0">
+        <div class="flex flex-wrap items-center justify-between gap-1 px-0.5 pb-1.5 sm:pb-2 shrink-0">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span id="activeStoreBadge" class="px-2 py-0.5 rounded-lg text-[10px] sm:text-[11px] font-extrabold text-white shrink-0" style="background: var(--brand-primary);">STORE #1</span>
+            <h2 id="activeStoreName" class="font-display text-xs sm:text-lg font-bold text-white truncate max-w-[120px] sm:max-w-none">Downtown Flagship</h2>
+            <span id="activeStoreMultiplier" class="text-[10px] sm:text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">1.0x Rev</span>
+          </div>
+
+          <div class="flex items-center gap-2 text-[10px] sm:text-[11px] font-semibold text-slate-400">
+            <span class="flex items-center gap-1"><span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-purple-500 inline-block"></span> Guest</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-amber-400 inline-block"></span> Order</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-sky-400 inline-block"></span> Pick-Up</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-400 inline-block"></span> Eat</span>
+          </div>
+        </div>
+
+        <!-- Fixed-ratio compact mobile stage; expands cleanly on md/lg -->
+        <div id="canvasContainer" class="relative w-full aspect-[4/3] sm:aspect-[16/10] lg:aspect-auto lg:flex-1 lg:min-h-[360px] rounded-xl overflow-hidden bg-slate-950 border border-slate-800">
+          <canvas id="restaurantCanvas" class="block w-full h-full"></canvas>
+          <div id="toastContainer" class="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5 z-20 w-[92%] max-w-md"></div>
+        </div>
+
+        <div class="mt-2 bg-slate-950/70 border border-slate-800/90 rounded-xl px-2 py-1.5 flex items-center gap-2 overflow-x-auto shrink-0">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0">Menu:</span>
+          <div id="activeMenuStrip" class="flex items-center gap-1.5"></div>
+        </div>
+      </section>
+
+      <!-- UPGRADES & LOCATIONS PANEL -->
+      <aside class="lg:col-span-4 bg-slate-900/95 border border-slate-800 rounded-2xl p-2.5 sm:p-4 flex flex-col gap-2.5 shadow-xl lg:min-h-0">
+
+        <!-- Mobile-only Tab Bar -->
+        <div class="grid grid-cols-2 gap-1.5 md:hidden bg-slate-950 p-1 rounded-xl border border-slate-800 shrink-0">
+          <button id="mobileTabUpgrades" type="button"
+            class="touch-target rounded-lg font-extrabold text-xs flex items-center justify-center gap-1.5 bg-amber-500 text-slate-950 transition">
+            <span>⚡ Store Upgrades</span>
+          </button>
+          <button id="mobileTabLocations" type="button"
+            class="touch-target rounded-lg font-extrabold text-xs flex items-center justify-center gap-1.5 text-slate-300 hover:bg-slate-800 transition">
+            <span>🏪 Locations (<span id="mobileLocCountBadge">1</span>)</span>
+          </button>
+        </div>
+
+        <div id="panelHeaderRow" class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2 shrink-0">
+          <div class="min-w-0">
+            <h3 id="panelMainTitle" class="font-display text-sm sm:text-lg font-bold text-white truncate">Store Operations</h3>
+            <p id="upgradeTargetSubtitle" class="text-[11px] sm:text-xs text-slate-400 truncate">Upgrading Location #1: Downtown</p>
+          </div>
+          <span id="storeTotalEarned" class="text-[10px] sm:text-[11px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-1 rounded-lg shrink-0">Earned: $0</span>
+        </div>
+
+        <!-- Mobile: natural flow so page scrolls smoothly; Desktop: internal scroll -->
+        <div id="upgradesList" class="space-y-2 lg:flex-1 lg:overflow-y-auto lg:pr-0.5"></div>
+        <div id="mobileLocationsPanel" class="hidden space-y-2 lg:flex-1 lg:overflow-y-auto lg:pr-0.5"></div>
+
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 sm:p-3 mt-auto shrink-0">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="font-bold text-slate-300">Next Franchise Expansion</span>
+            <span id="expansionProgressText" class="font-extrabold text-amber-400">$120 / $500</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="expansionProgressBar" class="h-full rounded-full transition-all duration-300" style="width: 24%; background: linear-gradient(90deg, var(--brand-primary), var(--brand-secondary));"></div>
+          </div>
+          <p id="expansionHintText" class="text-[11px] text-slate-400 mt-1.5 leading-snug">
+            Unlock <strong class="text-slate-200">Location #2</strong> to access <span class="text-pink-400 font-semibold">Marketing</span> & <span class="text-cyan-400 font-semibold">Building</span> upgrades!
+          </p>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const SAVE_STORAGE_KEY = 'biteEmpireSave_v1';
+    const MAX_OFFLINE_SECONDS = 2 * 60 * 60;
+    let deferredInstallPrompt = null;
+
+    function setupPWA() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ef4444"/>
+            <stop offset="100%" stop-color="#f59e0b"/>
+          </linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+        <path d="M128 220 C128 140, 384 140, 384 220 Z" fill="#fbbf24" stroke="#78350f" stroke-width="12"/>
+        <circle cx="200" cy="175" r="7" fill="#fef3c7"/>
+        <circle cx="256" cy="162" r="7" fill="#fef3c7"/>
+        <circle cx="312" cy="178" r="7" fill="#fef3c7"/>
+        <path d="M114 242 Q150 222 186 242 T258 242 T330 242 T398 242" fill="none" stroke="#22c55e" stroke-width="22" stroke-linecap="round"/>
+        <rect x="116" y="264" width="280" height="38" rx="19" fill="#5c2d16"/>
+        <polygon points="165,264 225,264 195,296" fill="#facc15"/>
+        <polygon points="285,264 345,264 315,296" fill="#facc15"/>
+        <rect x="128" y="314" width="256" height="44" rx="22" fill="#f59e0b" stroke="#78350f" stroke-width="12"/>
+      </svg>`;
+      const iconDataUri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(iconSvg)}`;
+
+      const appleIconEl = document.getElementById('appleTouchIcon');
+      if (appleIconEl) appleIconEl.href = iconDataUri;
+
+      const manifestObj = {
+        name: 'BiteEmpire — Fast Food Chain Tycoon',
+        short_name: 'BiteEmpire',
+        description: 'Build, customize, and expand your 2D fast food restaurant empire.',
+        start_url: window.location.href,
+        scope: './',
+        display: 'standalone',
+        orientation: 'any',
+        background_color: '#020617',
+        theme_color: '#0f172a',
+        icons: [
+          { src: iconDataUri, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: iconDataUri, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+
       try {
-        if ('caches' in window) {
-          const keys = await caches.keys();
-          await Promise.all(
-            keys
-              .filter((k) => k.startsWith('bite-empire-'))
-              .map((k) => caches.delete(k))
-          );
-        }
-        if ('serviceWorker' in navigator) {
-          const regs = await navigator.serviceWorker.getRegistrations();
-          await Promise.all(regs.map((r) => r.unregister()));
-        }
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const manifestLink = document.getElementById('pwaManifestLink');
+        if (manifestLink) manifestLink.href = manifestUrl;
       } catch (err) {
-        console.warn('Cache/SW refresh warning:', err);
+        console.warn('Manifest blob creation skipped:', err);
       }
-      setTimeout(() => {
-        window.location.reload();
-      }, 350);
-    }
 
-      // Register inline Service Worker over HTTPS or localhost for offline caching
       if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
         const swCode = `
           const CACHE_NAME = 'bite-empire-cache-v1';
           self.addEventListener('install', (event) => {
             self.skipWaiting();
-            event.waitUntil(
-              caches.open(CACHE_NAME).then((cache) => cache.addAll(['./']).catch(() => {}))
-            );
+            event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(['./']).catch(() => {})));
           });
           self.addEventListener('activate', (event) => {
             event.waitUntil(self.clients.claim());
@@ -573,9 +466,7 @@
           const swBlob = new Blob([swCode], { type: 'application/javascript' });
           const swUrl = URL.createObjectURL(swBlob);
           navigator.serviceWorker.register(swUrl).catch(() => {});
-        } catch (err) {
-          // Ignore in sandboxed iframe environments
-        }
+        } catch (err) {}
       }
 
       window.addEventListener('beforeinstallprompt', (e) => {
@@ -597,7 +488,6 @@
       }
     }
 
-    // --- 1. MENU CONCEPTS & DATA DEFINITIONS ---
     const MENU_CONCEPTS = {
       burgers: {
         id: 'burgers',
@@ -670,7 +560,6 @@
       'Zesty Kitchen', 'Prime Patty', 'Sizzle Street', 'Urban Bites'
     ];
 
-    // --- 2. PROCEDURAL SOUND EFFECTS (Web Audio API, no external files) ---
     class SoundFX {
       constructor() {
         this.enabled = true;
@@ -741,7 +630,6 @@
     }
     const sfx = new SoundFX();
 
-    // --- 3. GAME STATE ---
     const state = {
       started: false,
       chainName: 'Nova Burger Co.',
@@ -752,21 +640,15 @@
       gameSpeed: 1,
       activeLocationIndex: 0,
       locations: [],
-      // Live 2D simulation entities for the currently viewed location
       customers: [],
       floatingTexts: [],
       spawnTimer: 0,
-      kitchenOrders: [], // Visual orders being cooked on grill/prep line
       lastFrameTime: performance.now(),
       uiSyncTimer: 0,
       autoSaveTimer: 0,
       lastSavedAt: Date.now(),
-      activeTab: 'upgrades' // 'upgrades' | 'locations' | 'stats'
+      mobileTab: 'upgrades'
     };
-
-    // --- 3B. BROWSER STORAGE (localStorage) SAVE, LOAD & BACKUP ---
-    const SAVE_STORAGE_KEY = 'biteEmpireSave_v1';
-    const MAX_OFFLINE_SECONDS = 7200;
 
     function buildSavePayload() {
       return {
@@ -791,12 +673,6 @@
           cookTimeLevel: loc.cookTimeLevel,
           marketingLevel: loc.marketingLevel,
           buildingLevel: loc.buildingLevel
-        })),
-        // Snapshot active customers so returning players restore mid-service cleanly
-        activeCustomers: state.customers.map(c => ({
-          state: c.state,
-          itemIndex: Math.max(0, MENU_CONCEPTS[state.menuType].items.findIndex(it => it.name === c.item.name)),
-          orderValue: c.orderValue
         }))
       };
     }
@@ -808,9 +684,7 @@
         localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(payload));
         state.lastSavedAt = payload.savedAt;
         updateSaveIndicator();
-        if (!silent) {
-          showToast('💾 Franchise progress saved to browser!', 'emerald');
-        }
+        if (!silent) showToast('💾 Franchise progress saved to browser!', 'emerald');
       } catch (err) {
         console.warn('Unable to write to localStorage:', err);
       }
@@ -820,103 +694,42 @@
       const badge = document.getElementById('saveStatusBadge');
       const modalText = document.getElementById('modalLastSavedText');
       const timeStr = new Date(state.lastSavedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      if (badge) {
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Saved`;
-      }
-      if (modalText) {
-        modalText.textContent = `Saved at ${timeStr}`;
-      }
+      if (badge) badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Saved`;
+      if (modalText) modalText.textContent = `Saved at ${timeStr}`;
     }
 
-    function setDataModalBanner(message, type = 'emerald') {
-      const banner = document.getElementById('dataModalStatusBanner');
-      if (!banner) return;
-      if (!message) {
-        banner.classList.add('hidden');
-        banner.textContent = '';
-        return;
-      }
-      banner.className = type === 'rose'
-        ? 'rounded-xl px-3 py-2 text-xs font-bold border bg-rose-950/90 border-rose-500/50 text-rose-200'
-        : 'rounded-xl px-3 py-2 text-xs font-bold border bg-emerald-950/90 border-emerald-500/50 text-emerald-200';
-      banner.textContent = message;
-      banner.classList.remove('hidden');
-    }
+    function applyLoadedSaveData(data, grantOfflineEarnings = true) {
+      if (!data || !Array.isArray(data.locations) || data.locations.length === 0) return false;
+      if (!MENU_CONCEPTS[data.menuType]) data.menuType = 'burgers';
 
-    function normalizeAndImportSave(rawInput, grantOfflineEarnings = false) {
-      let data = rawInput;
-
-      // Support raw JSON strings (including double-stringified localStorage strings)
-      for (let depth = 0; depth < 2 && typeof data === 'string'; depth++) {
-        const trimmed = data.trim().replace(/^\uFEFF/, '');
-        if (!trimmed) return { ok: false, error: 'Save data is empty.' };
-        try {
-          data = JSON.parse(trimmed);
-        } catch (err) {
-          return { ok: false, error: 'Invalid JSON syntax. Make sure you copied the entire save text.' };
-        }
-      }
-
-      if (!data || typeof data !== 'object') {
-        return { ok: false, error: 'Save data is not a valid object.' };
-      }
-
-      // Unwrap common wrapper keys ({ data: ... }, { save: ... }, { biteEmpireSave_v1: ... })
-      if (!Array.isArray(data.locations)) {
-        if (data.data && typeof data.data === 'object') data = data.data;
-        else if (data.save && typeof data.save === 'object') data = data.save;
-        else if (data[SAVE_STORAGE_KEY]) {
-          return normalizeAndImportSave(data[SAVE_STORAGE_KEY], grantOfflineEarnings);
-        }
-      }
-
-      if (!Array.isArray(data.locations) || data.locations.length === 0) {
-        return { ok: false, error: 'Save file is missing franchise locations.' };
-      }
-
-      const resolvedMenuType = MENU_CONCEPTS[data.menuType] ? data.menuType : 'burgers';
-      const resolvedChainName = String(data.chainName || data.brandName || 'Nova Burger Co.').trim().slice(0, 24) || 'Nova Burger Co.';
-      const resolvedPrimary = (data.colors && data.colors.primary) || data.primaryColor || '#ef4444';
-      const resolvedSecondary = (data.colors && data.colors.secondary) || data.secondaryColor || '#f59e0b';
-      const resolvedSpeed = [1, 2, 3].includes(Number(data.gameSpeed || data.speed)) ? Number(data.gameSpeed || data.speed) : 1;
-
-      if (typeof data.soundEnabled === 'boolean') {
-        sfx.enabled = data.soundEnabled;
-        const soundBtn = document.getElementById('soundToggleBtn');
-        if (soundBtn) soundBtn.textContent = sfx.enabled ? '🔊' : '🔇';
-      }
-
-      state.chainName = resolvedChainName;
-      state.menuType = resolvedMenuType;
-      state.primaryColor = resolvedPrimary;
-      state.secondaryColor = resolvedSecondary;
+      state.chainName = String(data.chainName || 'Nova Burger Co.').slice(0, 24);
+      state.menuType = data.menuType;
+      state.primaryColor = data.primaryColor || '#ef4444';
+      state.secondaryColor = data.secondaryColor || '#f59e0b';
       state.cash = Math.max(0, Number(data.cash) || 0);
-      state.gameSpeed = resolvedSpeed;
+      state.gameSpeed = [1, 2, 3].includes(data.gameSpeed) ? data.gameSpeed : 1;
 
       state.locations = data.locations.map((raw, idx) => {
-        const safeRaw = (raw && typeof raw === 'object') ? raw : {};
-        const upg = (safeRaw.upgrades && typeof safeRaw.upgrades === 'object') ? safeRaw.upgrades : safeRaw;
         const template = getNextLocationMeta(idx);
         const isFuture = idx >= 1;
         return {
           id: idx + 1,
           index: idx,
-          name: safeRaw.name || template.name,
-          district: safeRaw.district || template.district,
+          name: raw.name || template.name,
+          district: raw.district || template.district,
           isFutureLocation: isFuture,
-          totalEarned: Math.max(0, Number(safeRaw.totalEarned) || 0),
-          menuLevel: Math.min(5, Math.max(1, Number(upg.menuLevel) || 1)),
-          orderSpeedLevel: Math.min(10, Math.max(1, Number(upg.orderSpeedLevel) || 1)),
-          cookTimeLevel: Math.min(10, Math.max(1, Number(upg.cookTimeLevel) || 1)),
-          marketingLevel: isFuture ? Math.min(10, Math.max(1, Number(upg.marketingLevel) || 1)) : 0,
-          buildingLevel: isFuture ? Math.min(8, Math.max(1, Number(upg.buildingLevel) || 1)) : 0
+          totalEarned: Math.max(0, Number(raw.totalEarned) || 0),
+          menuLevel: Math.min(5, Math.max(1, Number(raw.menuLevel) || 1)),
+          orderSpeedLevel: Math.min(10, Math.max(1, Number(raw.orderSpeedLevel) || 1)),
+          cookTimeLevel: Math.min(10, Math.max(1, Number(raw.cookTimeLevel) || 1)),
+          marketingLevel: isFuture ? Math.min(10, Math.max(1, Number(raw.marketingLevel) || 1)) : 0,
+          buildingLevel: isFuture ? Math.min(8, Math.max(1, Number(raw.buildingLevel) || 1)) : 0
         };
       });
 
       state.activeLocationIndex = Math.min(state.locations.length - 1, Math.max(0, Number(data.activeLocationIndex) || 0));
       state.started = true;
 
-      // Calculate modest offline earnings when restoring from browser storage on startup
       let offlineEarned = 0;
       if (grantOfflineEarnings && data.savedAt) {
         const elapsedSec = Math.min(MAX_OFFLINE_SECONDS, Math.max(0, (Date.now() - Number(data.savedAt)) / 1000));
@@ -930,17 +743,21 @@
         }
       }
 
-      // Apply Brand Theme & Switch to Game UI
       document.documentElement.style.setProperty('--brand-primary', state.primaryColor);
       document.documentElement.style.setProperty('--brand-secondary', state.secondaryColor);
       document.getElementById('hudBrandBadge').textContent = MENU_CONCEPTS[state.menuType].icon;
       document.getElementById('hudChainName').textContent = state.chainName;
-      const wmIcon = document.getElementById('ambientWatermarkIcon');
-      const wmTitle = document.getElementById('ambientWatermarkTitle');
-      if (wmIcon) wmIcon.textContent = MENU_CONCEPTS[state.menuType].icon;
-      if (wmTitle) wmTitle.textContent = state.chainName;
 
-      syncSpeedButtonUI();
+      document.querySelectorAll('.speed-btn').forEach(b => {
+        const spd = parseInt(b.dataset.speed, 10);
+        if (spd === state.gameSpeed) {
+          b.classList.add('bg-amber-500', 'text-slate-950');
+          b.classList.remove('text-slate-400');
+        } else {
+          b.classList.remove('bg-amber-500', 'text-slate-950');
+          b.classList.add('text-slate-400');
+        }
+      });
 
       document.getElementById('setupScreen').classList.add('hidden');
       document.getElementById('gameApp').classList.remove('hidden');
@@ -951,18 +768,10 @@
       renderAllUI();
       saveGame(true);
 
-      return { ok: true, offlineEarned };
-    }
-
-    function applyLoadedSaveData(data, grantOfflineEarnings = true) {
-      const result = normalizeAndImportSave(data, grantOfflineEarnings);
-      if (!result.ok) return false;
-
-      if (result.offlineEarned > 0) {
-        showToast(`👋 Welcome back! Your stores earned ${formatMoney(result.offlineEarned)} while away!`, 'emerald');
+      if (offlineEarned > 0) {
+        showToast(`👋 Welcome back! Earned ${formatMoney(offlineEarned)} while away!`, 'emerald');
       } else {
-        const activeStoreNum = state.activeLocationIndex + 1;
-        showToast(`✅ Save imported! Welcome back to ${state.chainName} (Store #${activeStoreNum})`, 'emerald');
+        showToast(`✅ Restored ${state.chainName}!`, 'emerald');
       }
       return true;
     }
@@ -971,18 +780,14 @@
       try {
         const raw = localStorage.getItem(SAVE_STORAGE_KEY);
         if (!raw) return false;
-        return applyLoadedSaveData(raw, true);
+        return applyLoadedSaveData(JSON.parse(raw), true);
       } catch (err) {
-        console.warn('Failed to parse saved franchise:', err);
         return false;
       }
     }
 
-    // --- 4. LOCATION FACTORY & UPGRADE CALCULATIONS ---
     function getNextLocationMeta(index) {
-      if (index < LOCATION_TEMPLATES.length) {
-        return LOCATION_TEMPLATES[index];
-      }
+      if (index < LOCATION_TEMPLATES.length) return LOCATION_TEMPLATES[index];
       const prevCost = getNextLocationMeta(index - 1).cost;
       return {
         name: `Franchise #${index + 1} Metro`,
@@ -993,7 +798,7 @@
 
     function createLocation(index) {
       const meta = getNextLocationMeta(index);
-      const isFutureLocation = index >= 1; // Location #2+ unlocks Marketing & Building upgrades!
+      const isFutureLocation = index >= 1;
       return {
         id: index + 1,
         index,
@@ -1001,90 +806,14 @@
         district: meta.district,
         isFutureLocation,
         totalEarned: 0,
-        // Core upgrades (Available in ALL locations, starting at Location #1)
-        menuLevel: 1,        // 1 to 5 (unlocks higher-tier menu items)
-        orderSpeedLevel: 1,  // Faster register processing
-        cookTimeLevel: 1,    // Faster kitchen prep speed
-        // Future location upgrades (Available in Location #2+)
-        marketingLevel: isFutureLocation ? 1 : 0, // Increases customer spawn rate & traffic
-        buildingLevel: isFutureLocation ? 1 : 0   // Expands seating capacity, stations & revenue multiplier
+        menuLevel: 1,
+        orderSpeedLevel: 1,
+        cookTimeLevel: 1,
+        marketingLevel: isFutureLocation ? 1 : 0,
+        buildingLevel: isFutureLocation ? 1 : 0
       };
     }
 
-    function getUpgradeConfig(loc) {
-      const scale = Math.pow(1.45, loc.index);
-      const configs = [
-        {
-          key: 'menuLevel',
-          title: 'Menu Choices',
-          icon: '📋',
-          desc: loc.menuLevel < 5
-            ? `Unlock "${MENU_CONCEPTS[state.menuType].items[loc.menuLevel].name}" ($${MENU_CONCEPTS[state.menuType].items[loc.menuLevel].price})`
-            : 'Full signature menu unlocked!',
-          level: loc.menuLevel,
-          maxLevel: 5,
-          cost: Math.round(45 * Math.pow(2.15, loc.menuLevel - 1) * scale),
-          statText: `${loc.menuLevel}/5 Items`,
-          accent: 'amber'
-        },
-        {
-          key: 'orderSpeedLevel',
-          title: 'Order Speed',
-          icon: '⚡',
-          desc: 'Faster POS registers & cashier checkout',
-          level: loc.orderSpeedLevel,
-          maxLevel: 10,
-          cost: Math.round(35 * Math.pow(1.75, loc.orderSpeedLevel - 1) * scale),
-          statText: `${getOrderDuration(loc).toFixed(1)}s / order`,
-          accent: 'sky'
-        },
-        {
-          key: 'cookTimeLevel',
-          title: 'Cook Times',
-          icon: '🔥',
-          desc: 'Upgraded fryers, grills & kitchen prep speed',
-          level: loc.cookTimeLevel,
-          maxLevel: 10,
-          cost: Math.round(40 * Math.pow(1.75, loc.cookTimeLevel - 1) * scale),
-          statText: `${getCookDuration(loc).toFixed(1)}s prep`,
-          accent: 'orange'
-        }
-      ];
-
-      // Location #2+ unlocks Marketing and Building upgrades!
-      if (loc.isFutureLocation) {
-        configs.push(
-          {
-            key: 'marketingLevel',
-            title: 'Marketing Campaign',
-            icon: '📣',
-            desc: 'Billboards & local promos boost customer traffic',
-            level: loc.marketingLevel,
-            maxLevel: 10,
-            cost: Math.round(160 * Math.pow(1.85, loc.marketingLevel - 1) * (scale * 0.85)),
-            statText: `+${(loc.marketingLevel - 1) * 22}% Traffic`,
-            accent: 'pink',
-            badge: 'NEW'
-          },
-          {
-            key: 'buildingLevel',
-            title: 'Building Expansion',
-            icon: '🏗️',
-            desc: 'Adds dining tables, extra register & rev multiplier',
-            level: loc.buildingLevel,
-            maxLevel: 8,
-            cost: Math.round(240 * Math.pow(1.95, loc.buildingLevel - 1) * (scale * 0.85)),
-            statText: `${getBuildingMultiplier(loc).toFixed(2)}x Rev • ${getSeatCount(loc)} Seats`,
-            accent: 'emerald',
-            badge: 'NEW'
-          }
-        );
-      }
-
-      return configs;
-    }
-
-    // Gameplay formulas per location
     function getOrderDuration(loc) {
       return Math.max(0.45, 2.3 - (loc.orderSpeedLevel - 1) * 0.2);
     }
@@ -1125,11 +854,75 @@
     function estimateLocationRevPerMin(loc) {
       const avgOrder = getAverageOrderValue(loc);
       const cycleTime = Math.max(getSpawnInterval(loc), (getOrderDuration(loc) + getCookDuration(loc)) * 0.55);
-      const customersPerMin = 60 / cycleTime;
-      return Math.round(avgOrder * customersPerMin);
+      return Math.round(avgOrder * (60 / cycleTime));
     }
 
-    // --- 5. SETUP SCREEN LOGIC ---
+    function getUpgradeConfig(loc) {
+      const scale = Math.pow(1.45, loc.index);
+      const configs = [
+        {
+          key: 'menuLevel',
+          title: 'Menu Choices',
+          icon: '📋',
+          desc: loc.menuLevel < 5
+            ? `Unlock "${MENU_CONCEPTS[state.menuType].items[loc.menuLevel].name}" ($${MENU_CONCEPTS[state.menuType].items[loc.menuLevel].price})`
+            : 'Full signature menu unlocked!',
+          level: loc.menuLevel,
+          maxLevel: 5,
+          cost: Math.round(45 * Math.pow(2.15, loc.menuLevel - 1) * scale),
+          statText: `${loc.menuLevel}/5 Items`
+        },
+        {
+          key: 'orderSpeedLevel',
+          title: 'Order Speed',
+          icon: '⚡',
+          desc: 'Faster POS registers & cashier checkout',
+          level: loc.orderSpeedLevel,
+          maxLevel: 10,
+          cost: Math.round(35 * Math.pow(1.75, loc.orderSpeedLevel - 1) * scale),
+          statText: `${getOrderDuration(loc).toFixed(1)}s / order`
+        },
+        {
+          key: 'cookTimeLevel',
+          title: 'Cook Times',
+          icon: '🔥',
+          desc: 'Upgraded fryers, grills & kitchen prep speed',
+          level: loc.cookTimeLevel,
+          maxLevel: 10,
+          cost: Math.round(40 * Math.pow(1.75, loc.cookTimeLevel - 1) * scale),
+          statText: `${getCookDuration(loc).toFixed(1)}s prep`
+        }
+      ];
+
+      if (loc.isFutureLocation) {
+        configs.push(
+          {
+            key: 'marketingLevel',
+            title: 'Marketing Campaign',
+            icon: '📣',
+            desc: 'Billboards & local promos boost customer traffic',
+            level: loc.marketingLevel,
+            maxLevel: 10,
+            cost: Math.round(160 * Math.pow(1.85, loc.marketingLevel - 1) * (scale * 0.85)),
+            statText: `+${(loc.marketingLevel - 1) * 22}% Traffic`,
+            badge: 'NEW'
+          },
+          {
+            key: 'buildingLevel',
+            title: 'Building Expansion',
+            icon: '🏗️',
+            desc: 'Adds dining tables, extra register & rev multiplier',
+            level: loc.buildingLevel,
+            maxLevel: 8,
+            cost: Math.round(240 * Math.pow(1.95, loc.buildingLevel - 1) * (scale * 0.85)),
+            statText: `${getBuildingMultiplier(loc).toFixed(2)}x Rev • ${getSeatCount(loc)} Seats`,
+            badge: 'NEW'
+          }
+        );
+      }
+      return configs;
+    }
+
     function initSetupScreen() {
       const grid = document.getElementById('menuTypeGrid');
       const nameInput = document.getElementById('chainNameInput');
@@ -1141,21 +934,19 @@
           const selected = state.menuType === concept.id;
           return `
             <button type="button" data-menu="${concept.id}"
-              class="menu-choice-btn text-left p-3.5 rounded-2xl border transition flex items-start gap-3 cursor-pointer ${
+              class="menu-choice-btn text-left p-3 rounded-2xl border transition flex items-start gap-3 cursor-pointer ${
                 selected
                   ? 'bg-slate-800 border-amber-400 ring-2 ring-amber-400/30'
                   : 'bg-slate-800/40 border-slate-800 hover:bg-slate-800/70'
               }">
-              <div class="w-11 h-11 rounded-xl bg-slate-900 flex items-center justify-center text-2xl shrink-0 border border-slate-700/70">
-                ${concept.icon}
-              </div>
+              <div class="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center text-xl shrink-0 border border-slate-700/70">${concept.icon}</div>
               <div class="min-w-0">
                 <div class="font-bold text-sm text-white flex items-center gap-2">
                   <span>${concept.name}</span>
                   ${selected ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-extrabold">SELECTED</span>' : ''}
                 </div>
                 <p class="text-xs text-slate-400 mt-0.5 truncate">${concept.tagline}</p>
-                <div class="text-[11px] text-slate-300 mt-1.5 font-medium">
+                <div class="text-[11px] text-slate-300 mt-1 font-medium">
                   Starts with: <span class="text-amber-300 font-semibold">${concept.items[0].icon} ${concept.items[0].name} ($${concept.items[0].price})</span>
                 </div>
               </div>
@@ -1194,8 +985,7 @@
       });
 
       document.getElementById('randomNameBtn').addEventListener('click', () => {
-        const pick = RANDOM_NAMES[Math.floor(Math.random() * RANDOM_NAMES.length)];
-        nameInput.value = pick;
+        nameInput.value = RANDOM_NAMES[Math.floor(Math.random() * RANDOM_NAMES.length)];
       });
 
       document.getElementById('openFirstLocationBtn').addEventListener('click', () => {
@@ -1206,22 +996,15 @@
         state.primaryColor = primaryPicker.value;
         state.secondaryColor = secondaryPicker.value;
 
-        // Create Location #1
         state.locations = [createLocation(0)];
         state.activeLocationIndex = 0;
         state.started = true;
 
-        // Apply Brand Theme to Game UI
         document.documentElement.style.setProperty('--brand-primary', state.primaryColor);
         document.documentElement.style.setProperty('--brand-secondary', state.secondaryColor);
         document.getElementById('hudBrandBadge').textContent = MENU_CONCEPTS[state.menuType].icon;
         document.getElementById('hudChainName').textContent = state.chainName;
-        const wmIcon = document.getElementById('ambientWatermarkIcon');
-        const wmTitle = document.getElementById('ambientWatermarkTitle');
-        if (wmIcon) wmIcon.textContent = MENU_CONCEPTS[state.menuType].icon;
-        if (wmTitle) wmTitle.textContent = state.chainName;
 
-        // Transition screens
         document.getElementById('setupScreen').classList.add('hidden');
         document.getElementById('gameApp').classList.remove('hidden');
         document.getElementById('gameApp').classList.add('flex');
@@ -1237,26 +1020,28 @@
       updateSetupColors();
     }
 
-    function syncSpeedButtonUI() {
-      const btn = document.getElementById('cycleSpeedBtn');
-      if (!btn) return;
-      btn.textContent = `${state.gameSpeed}x`;
-      if (state.gameSpeed === 1) {
-        btn.className = 'w-10 h-10 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs flex items-center justify-center shadow active:scale-95 transition';
-      } else if (state.gameSpeed === 2) {
-        btn.className = 'w-10 h-10 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs flex items-center justify-center shadow active:scale-95 transition';
-      } else {
-        btn.className = 'w-10 h-10 rounded-xl bg-pink-500 text-white font-extrabold text-xs flex items-center justify-center shadow active:scale-95 transition';
-      }
+    function showToast(message, tone = 'amber') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = {
+        emerald: 'bg-emerald-950/90 border-emerald-500/50 text-emerald-200',
+        amber: 'bg-slate-900/95 border-amber-400/50 text-amber-200',
+        pink: 'bg-pink-950/90 border-pink-500/50 text-pink-200'
+      };
+      el.className = `px-3.5 py-1.5 rounded-full border text-xs font-bold shadow-lg backdrop-blur-md transition-all duration-300 ${colors[tone] || colors.amber}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2400);
     }
-    // --- 7. 2D RESTAURANT CANVAS LAYOUT & SIMULATION ---
+
     const canvas = document.getElementById('restaurantCanvas');
     const ctx = canvas.getContext('2d');
-    // Fixed logical portrait-friendly stage coordinates (420 x 300) scaled cleanly via DPR & letterboxing
-    const LOGICAL_W = 420;
-    const LOGICAL_H = 300;
-    let canvasW = LOGICAL_W;
-    let canvasH = LOGICAL_H;
+    let canvasW = 420;
+    let canvasH = 315;
 
     function resizeCanvas() {
       const container = document.getElementById('canvasContainer');
@@ -1264,17 +1049,11 @@
       const rect = container.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(rect.width * dpr);
-      canvas.height = Math.floor(rect.height * dpr);
-
-      // Uniformly scale the 420x300 logical restaurant stage so nothing ever squishes or clips
-      const scale = Math.min(rect.width / LOGICAL_W, rect.height / LOGICAL_H);
-      const offsetX = (rect.width - LOGICAL_W * scale) / 2;
-      const offsetY = (rect.height - LOGICAL_H * scale) / 2;
-
-      ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * offsetX, dpr * offsetY);
-      canvasW = LOGICAL_W;
-      canvasH = LOGICAL_H;
+      canvasW = Math.max(260, rect.width);
+      canvasH = Math.max(195, rect.height);
+      canvas.width = Math.floor(canvasW * dpr);
+      canvas.height = Math.floor(canvasH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     window.addEventListener('resize', resizeCanvas);
     if (window.ResizeObserver) {
@@ -1283,60 +1062,52 @@
       if (cc) ro.observe(cc);
     }
 
-    // Compute dynamic spatial coordinates based on fixed 420x300 logical coordinate system
     function getStoreLayout(loc) {
-      const w = LOGICAL_W;
-      const h = LOGICAL_H;
-      const pad = 10;
+      const w = canvasW;
+      const h = canvasH;
+      const compact = w < 520;
+      const pad = compact ? 10 : 16;
 
-      const kitchenRect = { x: pad, y: pad + 18, w: w - pad * 2, h: 48 };
-      const counterY = kitchenRect.y + kitchenRect.h + 5;
-      const counterH = 22;
+      const kitchenRect = { x: pad, y: pad + (compact ? 20 : 26), w: w - pad * 2, h: h * 0.17 };
+      const counterY = kitchenRect.y + kitchenRect.h + (compact ? 4 : 6);
+      const counterH = Math.max(20, h * 0.064);
 
-      const splitX = w * 0.49;
+      const splitX = w * 0.50;
       const regCounter = { x: pad, y: counterY, w: splitX - pad - 6, h: counterH };
       const pickupCounter = { x: splitX + 6, y: counterY, w: w - splitX - pad - 6, h: counterH };
 
-      // Registers (2 or 3 depending on Building level)
       const regCount = getRegisterCount(loc);
       const registers = [];
       for (let i = 0; i < regCount; i++) {
-        const rx = regCounter.x + (regCounter.w / (regCount + 1)) * (i + 1);
         registers.push({
           index: i,
-          x: rx,
-          y: regCounter.y + regCounter.h + 15,
-          staffY: regCounter.y - 9,
-          occupiedBy: null
+          x: regCounter.x + (regCounter.w / (regCount + 1)) * (i + 1),
+          y: regCounter.y + regCounter.h + (compact ? 13 : 18),
+          staffY: regCounter.y - 10
         });
       }
 
-      // Pick-up slots along the right counter
       const pickupSlots = [];
       const slotCount = 4;
       for (let i = 0; i < slotCount; i++) {
-        const px = pickupCounter.x + (pickupCounter.w / (slotCount + 1)) * (i + 1);
         pickupSlots.push({
           index: i,
-          x: px,
-          y: pickupCounter.y + pickupCounter.h + 15,
-          occupiedBy: null
+          x: pickupCounter.x + (pickupCounter.w / (slotCount + 1)) * (i + 1),
+          y: pickupCounter.y + pickupCounter.h + (compact ? 14 : 20)
         });
       }
 
-      // Entrance & Exit doors along bottom wall
-      const entrance = { x: w * 0.13, y: h - 12 };
-      const exitDoor = { x: w * 0.39, y: h - 12 };
+      const entrance = { x: w * 0.14, y: h - pad - 8 };
+      const exitDoor = { x: w * 0.40, y: h - pad - 8 };
 
-      // Dining Area on Bottom-Right
+      const diningTop = counterY + counterH + (compact ? 36 : 54);
       const diningArea = {
-        x: w * 0.48,
-        y: counterY + counterH + 42,
-        w: w * 0.52 - pad,
-        h: h - (counterY + counterH + 42) - pad
+        x: w * 0.50,
+        y: diningTop,
+        w: w * 0.50 - pad,
+        h: Math.max(40, h - diningTop - pad)
       };
 
-      // Generate tables & seats based on getSeatCount(loc) (6, 8, 10, or 12 seats -> 3 to 6 two-seater tables)
       const totalSeats = getSeatCount(loc);
       const tableCount = Math.ceil(totalSeats / 2);
       const cols = tableCount <= 4 ? 2 : 3;
@@ -1344,49 +1115,64 @@
       const tables = [];
       const seats = [];
 
+      const chairOffset = compact ? 18 : 26;
       let seatId = 0;
       for (let t = 0; t < tableCount; t++) {
         const col = t % cols;
         const row = Math.floor(t / cols);
         const tx = diningArea.x + (diningArea.w / (cols + 1)) * (col + 1);
         const ty = diningArea.y + (diningArea.h / (rows + 1)) * (row + 1);
-        tables.push({ x: tx, y: ty, w: 28, h: 18 });
+        tables.push({ x: tx, y: ty, w: compact ? 26 : 38, h: compact ? 16 : 24 });
 
-        if (seatId < totalSeats) {
-          seats.push({ id: seatId++, x: tx - 20, y: ty, side: 'left', occupiedBy: null });
-        }
-        if (seatId < totalSeats) {
-          seats.push({ id: seatId++, x: tx + 20, y: ty, side: 'right', occupiedBy: null });
-        }
+        if (seatId < totalSeats) seats.push({ id: seatId++, x: tx - chairOffset, y: ty });
+        if (seatId < totalSeats) seats.push({ id: seatId++, x: tx + chairOffset, y: ty });
       }
 
-      return {
-        w, h, pad,
-        kitchenRect,
-        regCounter,
-        pickupCounter,
-        registers,
-        pickupSlots,
-        entrance,
-        exitDoor,
-        diningArea,
-        tables,
-        seats
-      };
+      return { w, h, pad, compact, kitchenRect, regCounter, pickupCounter, registers, pickupSlots, entrance, exitDoor, diningArea, tables, seats };
     }
 
-    function addFloatingText(x, y, text, color = '#4ade80') {
-      state.floatingTexts.push({
-        x,
-        y,
-        text,
-        color,
-        life: 1.35,
-        maxLife: 1.35
+    function resetSimulationForActiveLocation(spawnInitial = false) {
+      state.customers = [];
+      state.floatingTexts = [];
+      state.spawnTimer = 0.2;
+      if (spawnInitial) {
+        spawnCustomer();
+        setTimeout(() => { if (state.started) spawnCustomer(); }, 600);
+      }
+    }
+
+    let nextCustomerId = 1;
+    function spawnCustomer() {
+      const loc = state.locations[state.activeLocationIndex];
+      const layout = getStoreLayout(loc);
+      const maxInStore = getSeatCount(loc) + 6;
+      if (state.customers.length >= maxInStore) return;
+
+      const availableItems = MENU_CONCEPTS[state.menuType].items.slice(0, loc.menuLevel);
+      const chosenItem = availableItems[Math.floor(Math.random() * availableItems.length)];
+      const orderValue = Math.round(chosenItem.price * getBuildingMultiplier(loc));
+
+      state.customers.push({
+        id: nextCustomerId++,
+        x: layout.entrance.x + (Math.random() * 12 - 6),
+        y: layout.entrance.y,
+        speed: (layout.compact ? 72 : 95) + Math.random() * 18,
+        state: 'WALK_TO_QUEUE',
+        regIndex: -1,
+        pickupIndex: -1,
+        seatId: -1,
+        timer: 0,
+        duration: 1,
+        item: chosenItem,
+        orderValue,
+        bobPhase: Math.random() * Math.PI * 2
       });
     }
 
-    // Move customer toward target point; returns true when arrived
+    function addFloatingText(x, y, text, color = '#4ade80') {
+      state.floatingTexts.push({ x, y, text, color, life: 1.35, maxLife: 1.35 });
+    }
+
     function moveToward(cust, tx, ty, dt) {
       const dx = tx - cust.x;
       const dy = ty - cust.y;
@@ -1407,46 +1193,34 @@
       const activeLoc = state.locations[state.activeLocationIndex];
       const layout = getStoreLayout(activeLoc);
 
-      // 1. Background Passive Revenue for UNSELECTED locations
       state.locations.forEach((loc, idx) => {
         if (idx === state.activeLocationIndex) return;
-        const revPerSec = estimateLocationRevPerMin(loc) / 60;
-        const earned = revPerSec * dt;
+        const earned = (estimateLocationRevPerMin(loc) / 60) * dt;
         state.cash += earned;
         loc.totalEarned += earned;
       });
 
-      // 2. Spawn Customers in Active Location
       state.spawnTimer -= dt;
       if (state.spawnTimer <= 0) {
         spawnCustomer();
         state.spawnTimer = getSpawnInterval(activeLoc);
       }
 
-      // Track occupied registers, pickup slots, and seats for this frame
       const regOccupied = new Array(layout.registers.length).fill(false);
       const pickupOccupied = new Array(layout.pickupSlots.length).fill(false);
       const seatOccupied = new Array(layout.seats.length).fill(false);
 
       state.customers.forEach(c => {
-        if (c.state === 'ORDERING' && c.regIndex >= 0 && c.regIndex < regOccupied.length) {
-          regOccupied[c.regIndex] = true;
-        }
-        if ((c.state === 'WALK_TO_PICKUP' || c.state === 'WAITING_FOOD') && c.pickupIndex >= 0 && c.pickupIndex < pickupOccupied.length) {
-          pickupOccupied[c.pickupIndex] = true;
-        }
-        if ((c.state === 'WALK_TO_SEAT' || c.state === 'EATING') && c.seatId >= 0 && c.seatId < seatOccupied.length) {
-          seatOccupied[c.seatId] = true;
-        }
+        if (c.state === 'ORDERING' && c.regIndex >= 0 && c.regIndex < regOccupied.length) regOccupied[c.regIndex] = true;
+        if ((c.state === 'WALK_TO_PICKUP' || c.state === 'WAITING_FOOD') && c.pickupIndex >= 0 && c.pickupIndex < pickupOccupied.length) pickupOccupied[c.pickupIndex] = true;
+        if ((c.state === 'WALK_TO_SEAT' || c.state === 'EATING') && c.seatId >= 0 && c.seatId < seatOccupied.length) seatOccupied[c.seatId] = true;
       });
 
-      // 3. Update Each Purple-Dot Customer AI State Machine
       let queueIndex = 0;
       for (let i = state.customers.length - 1; i >= 0; i--) {
         const c = state.customers[i];
 
         if (c.state === 'WALK_TO_QUEUE') {
-          // Check if a register is open
           const freeReg = regOccupied.findIndex(occ => !occ);
           if (freeReg !== -1) {
             regOccupied[freeReg] = true;
@@ -1458,20 +1232,17 @@
               c.duration = getOrderDuration(activeLoc);
             }
           } else {
-            // Stand neatly in queue line behind register 0
-            const qx = layout.registers[0].x + (queueIndex % 2) * 18;
-            const qy = layout.registers[0].y + 34 + queueIndex * 24;
+            const qx = layout.registers[0].x + (queueIndex % 2) * (layout.compact ? 13 : 18);
+            const qy = layout.registers[0].y + (layout.compact ? 22 : 34) + queueIndex * (layout.compact ? 17 : 24);
             queueIndex++;
-            moveToward(c, qx, Math.min(layout.h - 45, qy), dt);
+            moveToward(c, qx, Math.min(layout.h - 28, qy), dt);
           }
-        }
-        else if (c.state === 'ORDERING') {
+        } else if (c.state === 'ORDERING') {
           const reg = layout.registers[Math.min(c.regIndex, layout.registers.length - 1)];
           c.x = reg.x;
           c.y = reg.y;
           c.timer += dt;
           if (c.timer >= c.duration) {
-            // Order placed! Assign a pick-up slot and send ticket to kitchen
             const freeSlot = pickupOccupied.findIndex(occ => !occ);
             const slotIdx = freeSlot !== -1 ? freeSlot : (c.id % layout.pickupSlots.length);
             pickupOccupied[slotIdx] = true;
@@ -1481,28 +1252,24 @@
             c.timer = 0;
             c.duration = getCookDuration(activeLoc);
           }
-        }
-        else if (c.state === 'WALK_TO_PICKUP') {
+        } else if (c.state === 'WALK_TO_PICKUP') {
           const slot = layout.pickupSlots[Math.min(c.pickupIndex, layout.pickupSlots.length - 1)];
           if (moveToward(c, slot.x, slot.y, dt)) {
             c.state = 'WAITING_FOOD';
             c.timer = 0;
             c.duration = getCookDuration(activeLoc);
           }
-        }
-        else if (c.state === 'WAITING_FOOD') {
+        } else if (c.state === 'WAITING_FOOD') {
           const slot = layout.pickupSlots[Math.min(c.pickupIndex, layout.pickupSlots.length - 1)];
           c.x = slot.x;
           c.y = slot.y;
           c.timer += dt;
           if (c.timer >= c.duration) {
-            // Food ready! Collect cash & show floating popup
             state.cash += c.orderValue;
             activeLoc.totalEarned += c.orderValue;
             sfx.playCoin();
-            addFloatingText(c.x, c.y - 22, `+$${c.orderValue} ${c.item.icon}`, '#4ade80');
+            addFloatingText(c.x, c.y - 16, `+$${c.orderValue} ${c.item.icon}`, '#4ade80');
 
-            // Find an open dining seat
             const freeSeat = seatOccupied.findIndex(occ => !occ);
             c.pickupIndex = -1;
             if (freeSeat !== -1) {
@@ -1510,20 +1277,17 @@
               c.seatId = freeSeat;
               c.state = 'WALK_TO_SEAT';
             } else {
-              // Take-out if dining room is full
               c.state = 'LEAVING';
             }
           }
-        }
-        else if (c.state === 'WALK_TO_SEAT') {
+        } else if (c.state === 'WALK_TO_SEAT') {
           const seat = layout.seats[Math.min(c.seatId, layout.seats.length - 1)];
           if (moveToward(c, seat.x, seat.y, dt)) {
             c.state = 'EATING';
             c.timer = 0;
             c.duration = 3.2 + Math.random() * 1.4;
           }
-        }
-        else if (c.state === 'EATING') {
+        } else if (c.state === 'EATING') {
           const seat = layout.seats[Math.min(c.seatId, layout.seats.length - 1)];
           c.x = seat.x;
           c.y = seat.y;
@@ -1532,31 +1296,25 @@
             c.seatId = -1;
             c.state = 'LEAVING';
           }
-        }
-        else if (c.state === 'LEAVING') {
+        } else if (c.state === 'LEAVING') {
           if (moveToward(c, layout.exitDoor.x, layout.exitDoor.y, dt)) {
             state.customers.splice(i, 1);
           }
         }
       }
 
-      // 4. Update Floating Cash Popups
       for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
         const ft = state.floatingTexts[i];
-        ft.y -= 28 * dt;
+        ft.y -= 24 * dt;
         ft.life -= dt;
         if (ft.life <= 0) state.floatingTexts.splice(i, 1);
       }
     }
 
-    // --- 8. 2D CANVAS RENDERER ---
     function hexToRgba(hex, alpha) {
       const clean = hex.replace('#', '');
       const bigint = parseInt(clean, 16);
-      const r = (bigint >> 16) & 255;
-      const g = (bigint >> 8) & 255;
-      const b = bigint & 255;
-      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      return `rgba(${(bigint >> 16) & 255}, ${(bigint >> 8) & 255}, ${bigint & 255}, ${alpha})`;
     }
 
     function drawRoundedRect(ctx, x, y, w, h, r) {
@@ -1568,55 +1326,50 @@
       const loc = state.locations[state.activeLocationIndex];
       if (!loc) return;
       const layout = getStoreLayout(loc);
-      const { w, h, pad, kitchenRect, regCounter, pickupCounter, registers, pickupSlots, entrance, exitDoor, diningArea, tables, seats } = layout;
+      const { w, h, pad, compact, kitchenRect, regCounter, pickupCounter, registers, pickupSlots, entrance, exitDoor, diningArea, tables, seats } = layout;
+      const dotRadius = compact ? 7.5 : 10;
 
       ctx.clearRect(0, 0, w, h);
-
-      // 1. Restaurant Floor Tiles (Subtle Brand-Tinted Checkered Tile Pattern)
       ctx.fillStyle = '#0f172a';
       ctx.fillRect(0, 0, w, h);
 
-      const tileSize = 32;
+      const tileSize = compact ? 24 : 32;
       const tintA = hexToRgba(state.primaryColor, 0.05);
       const tintB = hexToRgba(state.secondaryColor, 0.04);
       for (let gx = pad; gx < w - pad; gx += tileSize) {
         for (let gy = pad; gy < h - pad; gy += tileSize) {
-          const isEven = ((Math.floor(gx / tileSize) + Math.floor(gy / tileSize)) % 2) === 0;
-          ctx.fillStyle = isEven ? tintA : tintB;
+          ctx.fillStyle = ((Math.floor(gx / tileSize) + Math.floor(gy / tileSize)) % 2) === 0 ? tintA : tintB;
           ctx.fillRect(gx, gy, Math.min(tileSize, w - pad - gx), Math.min(tileSize, h - pad - gy));
         }
       }
 
-      // Outer Restaurant Wall Border
       ctx.strokeStyle = hexToRgba(state.primaryColor, 0.55);
-      ctx.lineWidth = 3;
-      drawRoundedRect(ctx, pad, pad, w - pad * 2, h - pad * 2, 16);
+      ctx.lineWidth = 2.5;
+      drawRoundedRect(ctx, pad, pad, w - pad * 2, h - pad * 2, 14);
       ctx.stroke();
 
-      // Top Brand Header Banner inside Restaurant
+      const bannerW = Math.min(210, w - pad * 4);
       ctx.fillStyle = state.primaryColor;
-      drawRoundedRect(ctx, pad + 10, pad - 4, 195, 20, 7);
+      drawRoundedRect(ctx, pad + 8, pad - 4, bannerW, 20, 7);
       ctx.fill();
       ctx.fillStyle = '#ffffff';
-      ctx.font = '700 10px "Plus Jakarta Sans", sans-serif';
+      ctx.font = `700 ${compact ? 9 : 11}px "Plus Jakarta Sans", sans-serif`;
       ctx.textAlign = 'center';
-      ctx.fillText(`${MENU_CONCEPTS[state.menuType].icon} ${state.chainName.toUpperCase()} #${loc.id}`, pad + 107, pad + 9);
+      ctx.fillText(`${MENU_CONCEPTS[state.menuType].icon} ${state.chainName.toUpperCase()} #${loc.id}`, pad + 8 + bannerW / 2, pad + 9);
 
-      // 2. Kitchen / Prep Line Area
       ctx.fillStyle = '#1e293b';
       drawRoundedRect(ctx, kitchenRect.x + 4, kitchenRect.y, kitchenRect.w - 8, kitchenRect.h, 10);
       ctx.fill();
       ctx.strokeStyle = '#334155';
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.2;
       ctx.stroke();
 
-      // Kitchen Equipment (Grills, Fryers, Prep Stations)
       const stationCount = 3 + Math.min(3, Math.floor(loc.cookTimeLevel / 3));
       for (let s = 0; s < stationCount; s++) {
         const sx = kitchenRect.x + 14 + s * ((kitchenRect.w - 28) / stationCount);
         const sy = kitchenRect.y + 8;
-        const sw = Math.min(52, (kitchenRect.w - 48) / stationCount);
-        const sh = kitchenRect.h - 16;
+        const sw = Math.min(compact ? 46 : 68, (kitchenRect.w - 44) / stationCount);
+        const sh = Math.max(18, kitchenRect.h - 16);
 
         ctx.fillStyle = '#0f172a';
         drawRoundedRect(ctx, sx, sy, sw, sh, 6);
@@ -1624,102 +1377,78 @@
         ctx.strokeStyle = hexToRgba(state.secondaryColor, 0.5);
         ctx.stroke();
 
-        // Animated Sizzle / Cooking Glow if any customer is waiting for food
-        const isCooking = state.customers.some(c => c.state === 'WAITING_FOOD');
-        if (isCooking) {
+        if (state.customers.some(c => c.state === 'WAITING_FOOD')) {
           ctx.fillStyle = hexToRgba(state.secondaryColor, 0.22 + Math.sin(performance.now() * 0.01 + s) * 0.12);
           drawRoundedRect(ctx, sx + 3, sy + 3, sw - 6, sh - 6, 4);
           ctx.fill();
         }
 
-        // Cook Staff Sprite working in kitchen
-        const cookX = sx + sw / 2;
-        const cookY = sy + sh - 6;
         ctx.beginPath();
-        ctx.arc(cookX, cookY, 6.5, 0, Math.PI * 2);
+        ctx.arc(sx + sw / 2, sy + sh - 6, compact ? 5.5 : 8, 0, Math.PI * 2);
         ctx.fillStyle = '#f8fafc';
         ctx.fill();
-        ctx.lineWidth = 1.8;
+        ctx.lineWidth = 2;
         ctx.strokeStyle = state.secondaryColor;
         ctx.stroke();
       }
 
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '700 8.5px "Plus Jakarta Sans", sans-serif';
-      ctx.textAlign = 'right';
-      ctx.fillText('KITCHEN', kitchenRect.x + kitchenRect.w - 10, kitchenRect.y + 11);
-
-      // 3. Service Counters (Left: Cash Registers | Right: Pick-Up Counter)
-      // Register Counter
       ctx.fillStyle = state.primaryColor;
       drawRoundedRect(ctx, regCounter.x + 4, regCounter.y, regCounter.w - 4, regCounter.h, 8);
       ctx.fill();
-
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 9.5px "Plus Jakarta Sans", sans-serif';
+      ctx.font = `800 ${compact ? 8.5 : 11}px "Plus Jakarta Sans", sans-serif`;
       ctx.textAlign = 'center';
-      ctx.fillText('ORDER (POS)', regCounter.x + regCounter.w / 2, regCounter.y + regCounter.h / 2 + 3.5);
+      ctx.fillText(compact ? 'POS' : 'ORDER HERE (POS)', regCounter.x + regCounter.w / 2, regCounter.y + regCounter.h / 2 + 3.5);
 
-      // Pick-Up Counter
       ctx.fillStyle = state.secondaryColor;
       drawRoundedRect(ctx, pickupCounter.x, pickupCounter.y, pickupCounter.w - 4, pickupCounter.h, 8);
       ctx.fill();
-
       ctx.fillStyle = '#0f172a';
-      ctx.font = '800 9.5px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText('PICK-UP', pickupCounter.x + pickupCounter.w / 2, pickupCounter.y + pickupCounter.h / 2 + 3.5);
+      ctx.fillText(compact ? 'PICK-UP' : 'PICK-UP COUNTER', pickupCounter.x + pickupCounter.w / 2, pickupCounter.y + pickupCounter.h / 2 + 3.5);
 
-      // Cashiers & POS Terminals
       registers.forEach(reg => {
         ctx.beginPath();
-        ctx.arc(reg.x, regCounter.y - 7, 7, 0, Math.PI * 2);
+        ctx.arc(reg.x, regCounter.y - 7, compact ? 6 : 8.5, 0, Math.PI * 2);
         ctx.fillStyle = '#e2e8f0';
         ctx.fill();
         ctx.lineWidth = 2;
         ctx.strokeStyle = state.primaryColor;
         ctx.stroke();
 
-        ctx.fillStyle = '#0f172a';
-        drawRoundedRect(ctx, reg.x - 8, regCounter.y + 3, 16, 10, 3);
-        ctx.fill();
-
         ctx.beginPath();
-        ctx.arc(reg.x, reg.y, 8, 0, Math.PI * 2);
+        ctx.arc(reg.x, reg.y, dotRadius, 0, Math.PI * 2);
         ctx.strokeStyle = 'rgba(255,255,255,0.14)';
         ctx.lineWidth = 1.2;
         ctx.stroke();
       });
 
-      // Pick-Up Waiting Spot Markers
       pickupSlots.forEach(slot => {
         ctx.beginPath();
-        ctx.arc(slot.x, slot.y, 7.5, 0, Math.PI * 2);
+        ctx.arc(slot.x, slot.y, dotRadius, 0, Math.PI * 2);
         ctx.strokeStyle = hexToRgba(state.secondaryColor, 0.25);
         ctx.lineWidth = 1.2;
         ctx.stroke();
       });
 
-      // 4. Dining Area Zone & Tables/Chairs
       ctx.fillStyle = 'rgba(30, 41, 59, 0.45)';
-      drawRoundedRect(ctx, diningArea.x, diningArea.y - 14, diningArea.w - 4, diningArea.h + 8, 12);
+      drawRoundedRect(ctx, diningArea.x, diningArea.y - 12, diningArea.w - 4, diningArea.h + 8, 12);
       ctx.fill();
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.15)';
       ctx.lineWidth = 1;
       ctx.stroke();
 
       ctx.fillStyle = '#64748b';
-      ctx.font = '700 8.5px "Plus Jakarta Sans", sans-serif';
+      ctx.font = `700 ${compact ? 8 : 10}px "Plus Jakarta Sans", sans-serif`;
       ctx.textAlign = 'left';
-      ctx.fillText(`DINING (${seats.length} SEATS)`, diningArea.x + 8, diningArea.y - 3);
+      ctx.fillText(`DINING (${seats.length} SEATS)`, diningArea.x + 8, diningArea.y - 1);
 
-      // Chairs
+      const chairSize = compact ? 10 : 14;
       seats.forEach(seat => {
         ctx.fillStyle = hexToRgba(state.secondaryColor, 0.45);
-        drawRoundedRect(ctx, seat.x - 5.5, seat.y - 5.5, 11, 11, 3);
+        drawRoundedRect(ctx, seat.x - chairSize / 2, seat.y - chairSize / 2, chairSize, chairSize, 3);
         ctx.fill();
       });
 
-      // Tables
       tables.forEach(tbl => {
         ctx.fillStyle = '#334155';
         drawRoundedRect(ctx, tbl.x - tbl.w / 2, tbl.y - tbl.h / 2, tbl.w, tbl.h, 6);
@@ -1729,35 +1458,29 @@
         ctx.stroke();
       });
 
-      // 5. Entrance & Exit Doors
       ctx.fillStyle = '#10b981';
       drawRoundedRect(ctx, entrance.x - 22, h - pad - 4, 44, 8, 4);
       ctx.fill();
       ctx.fillStyle = '#6ee7b7';
-      ctx.font = '800 8.5px "Plus Jakarta Sans", sans-serif';
+      ctx.font = `800 ${compact ? 8 : 10}px "Plus Jakarta Sans", sans-serif`;
       ctx.textAlign = 'center';
-      ctx.fillText('▲ IN', entrance.x, h - pad - 9);
+      ctx.fillText('▲ IN', entrance.x, h - pad - 8);
 
       ctx.fillStyle = '#f43f5e';
       drawRoundedRect(ctx, exitDoor.x - 20, h - pad - 4, 40, 8, 4);
       ctx.fill();
       ctx.fillStyle = '#fda4af';
-      ctx.fillText('▼ OUT', exitDoor.x, h - pad - 9);
+      ctx.fillText('▼ OUT', exitDoor.x, h - pad - 8);
 
-      // 6. Customers (Purple Dots with Status Rings, Progress Bars & Food Icons)
       state.customers.forEach(c => {
-        const bob = (c.state === 'WALK_TO_QUEUE' || c.state === 'WALK_TO_PICKUP' || c.state === 'WALK_TO_SEAT' || c.state === 'LEAVING')
-          ? Math.sin(c.bobPhase) * 1.6
-          : 0;
-        const cy = c.y + bob;
+        const isMoving = c.state === 'WALK_TO_QUEUE' || c.state === 'WALK_TO_PICKUP' || c.state === 'WALK_TO_SEAT' || c.state === 'LEAVING';
+        const cy = c.y + (isMoving ? Math.sin(c.bobPhase) * 1.6 : 0);
 
-        // Soft drop shadow
         ctx.beginPath();
-        ctx.ellipse(c.x, c.y + 6.5, 7.5, 3.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(c.x, c.y + dotRadius - 1, dotRadius * 0.9, 3.5, 0, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(0,0,0,0.45)';
         ctx.fill();
 
-        // State Ring around Customer
         let ringColor = null;
         if (c.state === 'ORDERING') ringColor = '#fbbf24';
         else if (c.state === 'WAITING_FOOD') ringColor = '#38bdf8';
@@ -1765,36 +1488,34 @@
 
         if (ringColor) {
           ctx.beginPath();
-          ctx.arc(c.x, cy, 11, 0, Math.PI * 2);
+          ctx.arc(c.x, cy, dotRadius + 3, 0, Math.PI * 2);
           ctx.strokeStyle = ringColor;
           ctx.lineWidth = 2;
           ctx.stroke();
         }
 
-        // Purple Dot Body
-        const grad = ctx.createRadialGradient(c.x - 2.5, cy - 2.5, 1.5, c.x, cy, 8.5);
+        const grad = ctx.createRadialGradient(c.x - 2, cy - 2, 1.5, c.x, cy, dotRadius + 0.5);
         grad.addColorStop(0, '#d8b4fe');
         grad.addColorStop(0.55, '#9333ea');
         grad.addColorStop(1, '#581c87');
 
         ctx.beginPath();
-        ctx.arc(c.x, cy, 8, 0, Math.PI * 2);
+        ctx.arc(c.x, cy, dotRadius, 0, Math.PI * 2);
         ctx.fillStyle = grad;
         ctx.fill();
-        ctx.lineWidth = 1.3;
+        ctx.lineWidth = 1.4;
         ctx.strokeStyle = '#f3e8ff';
         ctx.stroke();
 
-        // Progress Bar above customer when Ordering, Waiting for Food, or Eating
         if (c.state === 'ORDERING' || c.state === 'WAITING_FOOD' || c.state === 'EATING') {
           const pct = Math.min(1, Math.max(0, c.timer / c.duration));
-          const bw = 24;
+          const bw = compact ? 22 : 28;
           const bh = 4;
           const bx = c.x - bw / 2;
-          const by = cy - 17;
+          const by = cy - dotRadius - 8;
 
           ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-          drawRoundedRect(ctx, bx - 1, by - 1, bw + 2, bh + 2, 2.5);
+          drawRoundedRect(ctx, bx - 1, by - 1, bw + 2, bh + 2, 2);
           ctx.fill();
 
           ctx.fillStyle = ringColor;
@@ -1802,19 +1523,17 @@
           ctx.fill();
 
           if (c.state === 'WAITING_FOOD' || c.state === 'EATING') {
-            ctx.font = '10px sans-serif';
+            ctx.font = `${compact ? 10 : 12}px sans-serif`;
             ctx.textAlign = 'center';
             ctx.fillText(c.item.icon, c.x, by - 3);
           }
         }
       });
 
-      // 7. Floating Cash Popups
       state.floatingTexts.forEach(ft => {
-        const alpha = Math.min(1, ft.life / (ft.maxLife * 0.4));
         ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.font = '800 12px "Fredoka", sans-serif';
+        ctx.globalAlpha = Math.min(1, ft.life / (ft.maxLife * 0.4));
+        ctx.font = `800 ${compact ? 11 : 14}px "Fredoka", sans-serif`;
         ctx.textAlign = 'center';
         ctx.fillStyle = '#0f172a';
         ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
@@ -1824,114 +1543,151 @@
       });
     }
 
-    // --- 9. UI RENDERING & INTERACTIONS ---
     function formatMoney(num) {
       const val = Math.floor(num);
-      if (val >= 1000000000) return `$${(val / 1000000000).toFixed(2)}B`;
       if (val >= 1000000) return `$${(val / 1000000).toFixed(2)}M`;
       if (val >= 10000) return `$${(val / 1000).toFixed(1)}K`;
       return `$${val.toLocaleString()}`;
     }
 
-    function formatRatePerSec(revPerMin) {
-      const perSec = revPerMin / 60;
-      if (perSec >= 10000) return `${formatMoney(perSec)}/s`;
-      if (perSec >= 100) return `$${Math.round(perSec).toLocaleString()}/s`;
-      return `$${perSec.toFixed(1)}/s`;
-    }
-
-    function setActiveTab(tab) {
-      state.activeTab = tab;
-      const tabs = {
-        upgrades: { btn: document.getElementById('tabBtnUpgrades'), panel: document.getElementById('upgradesList') },
-        locations: { btn: document.getElementById('tabBtnLocations'), panel: document.getElementById('locationsPanel') },
-        stats: { btn: document.getElementById('tabBtnStats'), panel: document.getElementById('empireStatsPanel') }
-      };
-
-      Object.entries(tabs).forEach(([key, entry]) => {
-        if (!entry.btn || !entry.panel) return;
-        if (key === tab) {
-          entry.btn.classList.add('bg-amber-500', 'text-slate-950');
-          entry.btn.classList.remove('text-slate-300', 'hover:bg-slate-800');
-          entry.panel.classList.remove('hidden');
-        } else {
-          entry.btn.classList.remove('bg-amber-500', 'text-slate-950');
-          entry.btn.classList.add('text-slate-300', 'hover:bg-slate-800');
-          entry.panel.classList.add('hidden');
-        }
-      });
-    }
-
-    function renderLocationsPanel() {
-      const panel = document.getElementById('locationsPanel');
-      if (!panel) return;
+    function renderLocationTabs() {
+      const tabsEl = document.getElementById('locationTabs');
+      const mobileLocPanel = document.getElementById('mobileLocationsPanel');
       const nextIdx = state.locations.length;
       const nextMeta = getNextLocationMeta(nextIdx);
       const canAfford = state.cash >= nextMeta.cost;
 
-      panel.innerHTML = `
-        <button id="buyNextLocationBtn" type="button"
-          class="touch-target w-full p-3.5 rounded-2xl border flex items-center justify-between gap-3 transition cursor-pointer ${
-            canAfford
-              ? 'expand-ready bg-slate-900 border-amber-400 text-white shadow-lg active:scale-98'
-              : 'bg-slate-900/80 border-slate-800 text-slate-400'
-          }">
-          <div class="text-left min-w-0">
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Expand Franchise • Store #${nextIdx + 1}</div>
-            <div class="text-sm font-bold text-white truncate mt-0.5">${nextMeta.name}</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">Starts at ${(1 + nextIdx * 0.35).toFixed(2)}x Rev • Marketing & Building</div>
-          </div>
-          <span class="px-3.5 py-2 rounded-xl text-xs font-extrabold tabular-nums shrink-0 ${canAfford ? 'bg-emerald-400 text-slate-950' : 'bg-slate-800 text-slate-400'}">
-            ${formatMoney(nextMeta.cost)}
-          </span>
-        </button>
+      tabsEl.innerHTML = state.locations.map((loc, idx) => {
+        const isActive = idx === state.activeLocationIndex;
+        const revMin = estimateLocationRevPerMin(loc);
+        return `
+          <button type="button" data-loc-idx="${idx}"
+            class="loc-tab-btn touch-target shrink-0 px-3.5 py-2 rounded-xl border text-left transition flex items-center gap-2.5 cursor-pointer ${
+              isActive
+                ? 'bg-slate-800 border-amber-400 text-white shadow-md'
+                : 'bg-slate-950/70 border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+            }">
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold ${isActive ? 'text-white' : 'bg-slate-800 text-slate-300'}"
+              style="${isActive ? 'background: var(--brand-primary);' : ''}">#${loc.id}</span>
+            <div>
+              <div class="text-xs font-bold leading-tight">${loc.district}</div>
+              <div class="text-[10px] font-semibold ${isActive ? 'text-emerald-400' : 'text-slate-500'}">${formatMoney(revMin)}/m</div>
+            </div>
+          </button>
+        `;
+      }).join('');
 
-        <div class="space-y-2.5">
+      if (mobileLocPanel) {
+        mobileLocPanel.innerHTML = `
+          <button id="mobileBuyNextLocBtn" type="button"
+            class="touch-target w-full p-3 rounded-2xl border flex items-center justify-between gap-2 transition cursor-pointer ${
+              canAfford
+                ? 'expand-ready bg-slate-800 border-amber-400 text-white shadow-lg'
+                : 'bg-slate-950/80 border-slate-800 text-slate-400'
+            }">
+            <div class="text-left">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Expand Franchise</div>
+              <div class="text-xs sm:text-sm font-bold text-white">Open #${nextIdx + 1}: ${nextMeta.name}</div>
+            </div>
+            <span class="px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0 ${canAfford ? 'bg-emerald-400 text-slate-950' : 'bg-slate-800 text-slate-400'}">
+              ${formatMoney(nextMeta.cost)}
+            </span>
+          </button>
           ${state.locations.map((loc, idx) => {
             const isActive = idx === state.activeLocationIndex;
             const revMin = estimateLocationRevPerMin(loc);
             return `
               <button type="button" data-loc-idx="${idx}"
-                class="loc-card-btn touch-target w-full p-3.5 rounded-2xl border text-left transition flex items-center justify-between gap-2.5 active:scale-98 ${
-                  isActive
-                    ? 'bg-slate-900 border-amber-400 text-white shadow-md'
-                    : 'bg-slate-900/60 border-slate-800 text-slate-300 hover:bg-slate-900'
+                class="mobile-loc-card touch-target w-full p-2.5 rounded-xl border text-left transition flex items-center justify-between gap-2 ${
+                  isActive ? 'bg-slate-800 border-amber-400 text-white' : 'bg-slate-950/80 border-slate-800 text-slate-300'
                 }">
-                <div class="flex items-center gap-3 min-w-0">
-                  <span class="w-9 h-9 rounded-xl flex items-center justify-center text-xs font-extrabold shrink-0 ${isActive ? 'text-white' : 'bg-slate-800 text-slate-300'}"
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${isActive ? 'text-white' : 'bg-slate-800 text-slate-300'}"
                     style="${isActive ? 'background: var(--brand-primary);' : ''}">#${loc.id}</span>
                   <div class="min-w-0">
-                    <div class="text-sm font-bold truncate">${loc.name}</div>
-                    <div class="text-[11px] text-slate-400 mt-0.5 truncate">
-                      Earned ${formatMoney(loc.totalEarned)} • ${getBuildingMultiplier(loc).toFixed(2)}x Rev
-                    </div>
+                    <div class="text-xs font-bold truncate">${loc.name}</div>
+                    <div class="text-[10px] text-slate-400">Earned ${formatMoney(loc.totalEarned)} • ${getBuildingMultiplier(loc).toFixed(2)}x Rev</div>
                   </div>
                 </div>
                 <div class="text-right shrink-0">
-                  <div class="text-xs font-extrabold text-emerald-400 tabular-nums">${formatRatePerSec(revMin)}</div>
-                  <div class="text-[10px] font-bold mt-0.5 ${isActive ? 'text-amber-300' : 'text-slate-500'}">${isActive ? '● VIEWING' : 'TAP TO VIEW'}</div>
+                  <div class="text-xs font-extrabold text-emerald-400">${formatMoney(revMin)}/m</div>
+                  <div class="text-[10px] font-bold ${isActive ? 'text-amber-300' : 'text-slate-500'}">${isActive ? 'VIEWING' : 'TAP'}</div>
                 </div>
               </button>
             `;
           }).join('')}
-        </div>
-      `;
+        `;
 
-      const buyBtn = document.getElementById('buyNextLocationBtn');
-      if (buyBtn) buyBtn.addEventListener('click', handleBuyNextLocation);
+        const mobBuy = document.getElementById('mobileBuyNextLocBtn');
+        if (mobBuy) mobBuy.addEventListener('click', handleBuyNextLocation);
 
-      panel.querySelectorAll('.loc-card-btn').forEach(btn => {
+        mobileLocPanel.querySelectorAll('.mobile-loc-card').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.dataset.locIdx, 10);
+            if (idx !== state.activeLocationIndex) {
+              state.activeLocationIndex = idx;
+              resetSimulationForActiveLocation(true);
+              saveGame(true);
+            }
+            setMobileTab('upgrades');
+            renderAllUI();
+          });
+        });
+      }
+
+      tabsEl.querySelectorAll('.loc-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const idx = parseInt(btn.dataset.locIdx, 10);
           if (idx !== state.activeLocationIndex) {
             state.activeLocationIndex = idx;
             resetSimulationForActiveLocation(true);
             saveGame(true);
+            renderAllUI();
           }
-          setActiveTab('upgrades');
-          renderAllUI();
         });
       });
+
+      const buyBtn = document.getElementById('buyNextLocationBtn');
+      buyBtn.innerHTML = `
+        <span>🏪 Open #${nextIdx + 1} (${nextMeta.district})</span>
+        <span class="px-2 py-0.5 rounded-md font-extrabold ${canAfford ? 'bg-emerald-400 text-slate-950' : 'bg-slate-900 text-slate-400'}">
+          ${formatMoney(nextMeta.cost)}
+        </span>
+      `;
+      if (canAfford) {
+        buyBtn.classList.add('expand-ready', 'border-amber-400', 'text-white', 'bg-slate-800');
+        buyBtn.classList.remove('border-slate-700', 'text-slate-400');
+      } else {
+        buyBtn.classList.remove('expand-ready', 'border-amber-400', 'text-white');
+        buyBtn.classList.add('border-slate-700', 'text-slate-400');
+      }
+    }
+
+    function setMobileTab(tab) {
+      state.mobileTab = tab;
+      const upgBtn = document.getElementById('mobileTabUpgrades');
+      const locBtn = document.getElementById('mobileTabLocations');
+      const upgList = document.getElementById('upgradesList');
+      const locPanel = document.getElementById('mobileLocationsPanel');
+      const panelTitle = document.getElementById('panelMainTitle');
+
+      if (tab === 'locations') {
+        locBtn.classList.add('bg-amber-500', 'text-slate-950');
+        locBtn.classList.remove('text-slate-300');
+        upgBtn.classList.remove('bg-amber-500', 'text-slate-950');
+        upgBtn.classList.add('text-slate-300');
+        upgList.classList.add('hidden');
+        locPanel.classList.remove('hidden');
+        panelTitle.textContent = 'Franchise Locations';
+      } else {
+        upgBtn.classList.add('bg-amber-500', 'text-slate-950');
+        upgBtn.classList.remove('text-slate-300');
+        locBtn.classList.remove('bg-amber-500', 'text-slate-950');
+        locBtn.classList.add('text-slate-300');
+        locPanel.classList.add('hidden');
+        upgList.classList.remove('hidden');
+        panelTitle.textContent = 'Store Operations';
+      }
     }
 
     function renderUpgradesPanel() {
@@ -1939,139 +1695,70 @@
       const configs = getUpgradeConfig(loc);
       const listEl = document.getElementById('upgradesList');
 
+      document.getElementById('upgradeTargetSubtitle').textContent = `Upgrading Location #${loc.id}: ${loc.name}`;
+      document.getElementById('storeTotalEarned').textContent = `Earned: ${formatMoney(loc.totalEarned)}`;
+
       listEl.innerHTML = configs.map(cfg => {
         const isMax = cfg.level >= cfg.maxLevel;
         const canAfford = !isMax && state.cash >= cfg.cost;
         const pct = Math.round((cfg.level / cfg.maxLevel) * 100);
-        const maxInfo = getBuyMaxUpgradeInfo(loc, cfg.key);
 
         return `
-          <div class="bg-slate-900/90 border ${canAfford ? 'border-slate-700' : 'border-slate-800/90'} rounded-2xl p-3.5 transition">
-            <div class="flex items-start justify-between gap-2.5">
-              <div class="flex items-start gap-2.5 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center text-lg shrink-0">
-                  ${cfg.icon}
-                </div>
+          <div class="bg-slate-950/80 border ${canAfford ? 'border-slate-700' : 'border-slate-800/90'} rounded-xl p-2.5 sm:p-3 transition">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-start gap-2 min-w-0">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-base sm:text-lg shrink-0">${cfg.icon}</div>
                 <div class="min-w-0">
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="font-bold text-sm text-white">${cfg.title}</span>
-                    <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-800 text-slate-300 tabular-nums">Lv.${cfg.level}/${cfg.maxLevel}</span>
-                    ${cfg.badge ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-md bg-pink-500/20 text-pink-300 border border-pink-500/40">${cfg.badge}</span>` : ''}
+                  <div class="flex flex-wrap items-center gap-1">
+                    <span class="font-bold text-xs sm:text-sm text-white truncate">${cfg.title}</span>
+                    <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">Lv.${cfg.level}/${cfg.maxLevel}</span>
+                    ${cfg.badge ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-pink-500/20 text-pink-300 border border-pink-500/40">${cfg.badge}</span>` : ''}
                   </div>
-                  <p class="text-xs text-slate-400 mt-1 leading-snug">${cfg.desc}</p>
+                  <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">${cfg.desc}</p>
                 </div>
               </div>
 
-              <div class="flex flex-col items-end gap-1.5 shrink-0">
-                <button type="button" data-upg-key="${cfg.key}" ${isMax ? 'disabled' : ''}
-                  class="upg-buy-btn min-h-[46px] min-w-[84px] px-3.5 py-2 rounded-xl text-xs font-extrabold tabular-nums transition cursor-pointer ${
-                    isMax
-                      ? 'bg-slate-800/60 text-slate-500 cursor-default'
-                      : canAfford
-                        ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-md active:scale-95'
-                        : 'bg-slate-800 text-slate-400'
-                  }">
-                  ${isMax ? 'MAXED' : formatMoney(cfg.cost)}
-                </button>
-                ${maxInfo.count > 1 ? `
-                  <button type="button" data-upg-max-key="${cfg.key}"
-                    class="upg-max-btn px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 text-[10px] font-extrabold tabular-nums transition active:scale-95">
-                    Max +${maxInfo.count} (${formatMoney(maxInfo.totalCost)})
-                  </button>
-                ` : ''}
-              </div>
+              <button type="button" data-upg-key="${cfg.key}" ${isMax ? 'disabled' : ''}
+                class="upg-buy-btn touch-target shrink-0 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+                  isMax
+                    ? 'bg-slate-800/60 text-slate-500 cursor-default'
+                    : canAfford
+                      ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-md active:scale-95'
+                      : 'bg-slate-800 text-slate-400 hover:bg-slate-700/80'
+                }">
+                ${isMax ? 'MAXED' : formatMoney(cfg.cost)}
+              </button>
             </div>
 
-            <!-- Progress bar & current stat -->
-            <div class="mt-3 flex items-center gap-2.5">
-              <div class="flex-1 h-2 bg-slate-950 rounded-full overflow-hidden">
+            <div class="mt-2 flex items-center gap-2">
+              <div class="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
                 <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background: var(--brand-secondary);"></div>
               </div>
-              <span class="text-[11px] font-bold text-slate-300 tabular-nums shrink-0">${cfg.statText}</span>
+              <span class="text-[10px] font-bold text-slate-300 shrink-0">${cfg.statText}</span>
             </div>
           </div>
         `;
       }).join('');
 
       listEl.querySelectorAll('.upg-buy-btn').forEach(btn => {
-        btn.addEventListener('click', () => purchaseUpgrade(btn.dataset.upgKey, false));
+        btn.addEventListener('click', () => purchaseUpgrade(btn.dataset.upgKey));
       });
-      listEl.querySelectorAll('.upg-max-btn').forEach(btn => {
-        btn.addEventListener('click', () => purchaseUpgrade(btn.dataset.upgMaxKey, true));
-      });
-    }
 
-    function renderEmpireStatsPanel() {
-      const panel = document.getElementById('empireStatsPanel');
-      if (!panel) return;
-      const loc = state.locations[state.activeLocationIndex];
-      const totalLifetime = state.locations.reduce((s, l) => s + l.totalEarned, 0);
-      const totalRevMin = state.locations.reduce((s, l) => s + estimateLocationRevPerMin(l), 0);
+      const menuStrip = document.getElementById('activeMenuStrip');
       const items = MENU_CONCEPTS[state.menuType].items;
-
-      panel.innerHTML = `
-        <div class="grid grid-cols-2 gap-2.5">
-          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Empire Lifetime</div>
-            <div class="font-display text-lg font-bold text-emerald-400 tabular-nums mt-0.5">${formatMoney(totalLifetime)}</div>
+      menuStrip.innerHTML = items.map((item, idx) => {
+        const unlocked = idx < loc.menuLevel;
+        const scaledPrice = Math.round(item.price * getBuildingMultiplier(loc));
+        return `
+          <div class="shrink-0 px-2 py-1 rounded-lg border text-[11px] flex items-center gap-1 ${
+            unlocked ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-slate-950/50 border-slate-800/60 text-slate-600'
+          }">
+            <span>${unlocked ? item.icon : '🔒'}</span>
+            <span class="font-semibold">${item.name}</span>
+            <span class="font-extrabold ${unlocked ? 'text-emerald-400' : 'text-slate-600'}">$${scaledPrice}</span>
           </div>
-          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Total Rate</div>
-            <div class="font-display text-lg font-bold text-amber-300 tabular-nums mt-0.5">${formatMoney(totalRevMin)}/m</div>
-          </div>
-          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Store #${loc.id} Earned</div>
-            <div class="font-display text-base font-bold text-white tabular-nums mt-0.5">${formatMoney(loc.totalEarned)}</div>
-          </div>
-          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Store #${loc.id} Avg Order</div>
-            <div class="font-display text-base font-bold text-sky-300 tabular-nums mt-0.5">${formatMoney(getAverageOrderValue(loc))}</div>
-          </div>
-        </div>
-
-        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Store #${loc.id} Active Menu</span>
-            <span class="text-xs font-bold text-amber-400">${loc.menuLevel}/5 Unlocked</span>
-          </div>
-          <div class="space-y-1.5">
-            ${items.map((item, idx) => {
-              const unlocked = idx < loc.menuLevel;
-              const scaledPrice = Math.round(item.price * getBuildingMultiplier(loc));
-              return `
-                <div class="flex items-center justify-between px-3 py-2 rounded-xl border text-xs ${
-                  unlocked
-                    ? 'bg-slate-950/90 border-slate-800 text-slate-100'
-                    : 'bg-slate-950/40 border-slate-800/50 text-slate-500'
-                }">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span class="text-base shrink-0">${unlocked ? item.icon : '🔒'}</span>
-                    <span class="font-bold truncate">${item.name}</span>
-                  </div>
-                  <span class="font-extrabold tabular-nums shrink-0 ${unlocked ? 'text-emerald-400' : 'text-slate-600'}">$${scaledPrice}</span>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    function getBuyMaxUpgradeInfo(loc, key) {
-      let tempLoc = { ...loc };
-      let tempCash = state.cash;
-      let count = 0;
-      let totalCost = 0;
-      while (true) {
-        const cfgs = getUpgradeConfig(tempLoc);
-        const c = cfgs.find(item => item.key === key);
-        if (!c || c.level >= c.maxLevel || tempCash < c.cost) break;
-        tempCash -= c.cost;
-        totalCost += c.cost;
-        tempLoc[key] += 1;
-        count += 1;
-      }
-      return { count, totalCost };
+        `;
+      }).join('');
     }
 
     function updateLiveHUD() {
@@ -2079,45 +1766,47 @@
       if (!loc) return;
 
       const totalRevMin = state.locations.reduce((sum, l) => sum + estimateLocationRevPerMin(l), 0);
-
       document.getElementById('hudCash').textContent = formatMoney(state.cash);
-      document.getElementById('hudRevPerSec').textContent = formatRatePerSec(totalRevMin);
-      document.getElementById('hudStorePill').textContent = `Store #${loc.id}`;
+      document.getElementById('hudRevPerMin').textContent = `${formatMoney(totalRevMin)}/m`;
       document.getElementById('hudLocationCount').textContent = state.locations.length;
-      const tabLocBadge = document.getElementById('tabLocCountBadge');
-      if (tabLocBadge) tabLocBadge.textContent = state.locations.length;
+      const mobLocBadge = document.getElementById('mobileLocCountBadge');
+      if (mobLocBadge) mobLocBadge.textContent = state.locations.length;
       document.getElementById('hudActiveMenuCount').textContent = `${loc.menuLevel}/5`;
       document.getElementById('hudGuests').textContent = state.customers.length;
       document.getElementById('hudMaxSeats').textContent = getSeatCount(loc);
 
-      document.getElementById('activeStoreBadge').textContent = `#${loc.id}`;
+      document.getElementById('activeStoreBadge').textContent = `STORE #${loc.id}`;
       document.getElementById('activeStoreName').textContent = loc.name;
-      document.getElementById('activeStoreMultiplier').textContent = `${getBuildingMultiplier(loc).toFixed(2)}x`;
+      document.getElementById('activeStoreMultiplier').textContent = `${getBuildingMultiplier(loc).toFixed(2)}x Rev`;
+      document.getElementById('storeTotalEarned').textContent = `Earned: ${formatMoney(loc.totalEarned)}`;
 
-      // Next Location Progress Bar
       const nextIdx = state.locations.length;
       const nextMeta = getNextLocationMeta(nextIdx);
       const pct = Math.min(100, Math.round((state.cash / nextMeta.cost) * 100));
-      document.getElementById('expansionFooterLabel').textContent = `Next: #${nextIdx + 1} ${nextMeta.name}`;
       document.getElementById('expansionProgressText').textContent = `${formatMoney(state.cash)} / ${formatMoney(nextMeta.cost)}`;
       document.getElementById('expansionProgressBar').style.width = `${pct}%`;
 
-      if (state.activeTab === 'upgrades') renderUpgradesPanel();
-      else if (state.activeTab === 'locations') renderLocationsPanel();
-      else if (state.activeTab === 'stats') renderEmpireStatsPanel();
+      if (nextIdx === 1) {
+        document.getElementById('expansionHintText').innerHTML =
+          `Unlock <strong class="text-slate-200">Location #2 (${nextMeta.district})</strong> to access <span class="text-pink-400 font-semibold">Marketing</span> & <span class="text-cyan-400 font-semibold">Building</span> upgrades!`;
+      } else {
+        document.getElementById('expansionHintText').innerHTML =
+          `Next expansion: <strong class="text-slate-200">Location #${nextIdx + 1} (${nextMeta.name})</strong> — starts with <span class="text-amber-300 font-semibold">${(1 + nextIdx * 0.35).toFixed(2)}x</span> base revenue!`;
+      }
+
+      renderLocationTabs();
+      renderUpgradesPanel();
     }
 
     function renderAllUI() {
-      renderLocationsPanel();
+      renderLocationTabs();
       renderUpgradesPanel();
-      renderEmpireStatsPanel();
       updateLiveHUD();
     }
 
-    function purchaseUpgrade(key, buyMax = false) {
+    function purchaseUpgrade(key) {
       const loc = state.locations[state.activeLocationIndex];
-      let configs = getUpgradeConfig(loc);
-      let cfg = configs.find(c => c.key === key);
+      const cfg = getUpgradeConfig(loc).find(c => c.key === key);
       if (!cfg || cfg.level >= cfg.maxLevel) return;
 
       if (state.cash < cfg.cost) {
@@ -2125,30 +1814,21 @@
         return;
       }
 
-      let bought = 0;
-      while (cfg && cfg.level < cfg.maxLevel && state.cash >= cfg.cost) {
-        state.cash -= cfg.cost;
-        loc[key] += 1;
-        bought += 1;
-        if (!buyMax) break;
-        configs = getUpgradeConfig(loc);
-        cfg = configs.find(c => c.key === key);
-      }
-
+      state.cash -= cfg.cost;
+      loc[key] += 1;
       sfx.playUpgrade();
 
       if (key === 'menuLevel') {
         const newItem = MENU_CONCEPTS[state.menuType].items[loc.menuLevel - 1];
-        showToast(`🍽️ Added "${newItem.name}" ($${newItem.price})!`, 'emerald');
+        showToast(`🍽️ Added "${newItem.name}" ($${newItem.price}) to Menu!`, 'emerald');
       } else {
-        showToast(`⬆️ ${cfg.title} → Lv.${loc[key]}${bought > 1 ? ` (+${bought})` : ''}!`, 'emerald');
+        showToast(`⬆️ ${cfg.title} upgraded to Level ${loc[key]}!`, 'emerald');
       }
 
       saveGame(true);
       renderAllUI();
     }
 
-    // Buy & Open Next Location
     function handleBuyNextLocation() {
       const nextIdx = state.locations.length;
       const nextMeta = getNextLocationMeta(nextIdx);
@@ -2165,125 +1845,46 @@
 
       resetSimulationForActiveLocation(true);
       saveGame(true);
-      setActiveTab('upgrades');
       renderAllUI();
-      showToast(`🎊 Opened #${newLoc.id} ${newLoc.name}! Marketing & Building unlocked!`, 'pink');
+      showToast(`🎊 Grand Opening: Location #${newLoc.id} (${newLoc.name})!`, 'pink');
     }
 
-    function switchStoreByDelta(delta) {
-      if (state.locations.length <= 1) {
-        setActiveTab('locations');
-        showToast('Open Store #2 in the Stores tab to expand!', 'amber');
-        return;
-      }
-      const len = state.locations.length;
-      state.activeLocationIndex = (state.activeLocationIndex + delta + len) % len;
-      resetSimulationForActiveLocation(true);
-      saveGame(true);
-      renderAllUI();
-    }
+    document.getElementById('buyNextLocationBtn').addEventListener('click', handleBuyNextLocation);
+    document.getElementById('mobileTabUpgrades').addEventListener('click', () => setMobileTab('upgrades'));
+    document.getElementById('mobileTabLocations').addEventListener('click', () => setMobileTab('locations'));
 
-    document.getElementById('prevStoreBtn').addEventListener('click', () => switchStoreByDelta(-1));
-    document.getElementById('nextStoreBtn').addEventListener('click', () => switchStoreByDelta(1));
-
-    // Segmented Tab Listeners
-    document.getElementById('tabBtnUpgrades').addEventListener('click', () => { setActiveTab('upgrades'); renderAllUI(); });
-    document.getElementById('tabBtnLocations').addEventListener('click', () => { setActiveTab('locations'); renderAllUI(); });
-    document.getElementById('tabBtnStats').addEventListener('click', () => { setActiveTab('stats'); renderAllUI(); });
-    // Game Speed Cycle Button (1x -> 2x -> 3x)
-    document.getElementById('cycleSpeedBtn').addEventListener('click', () => {
-      state.gameSpeed = state.gameSpeed === 1 ? 2 : state.gameSpeed === 2 ? 3 : 1;
-      syncSpeedButtonUI();
-      saveGame(true);
-    });
-
-    // Sound Toggle
-    document.getElementById('soundToggleBtn').addEventListener('click', (e) => {
-      sfx.enabled = !sfx.enabled;
-      e.currentTarget.textContent = sfx.enabled ? '🔊' : '🔇';
-    });
-
-    // Save Data Modal & File / Paste Import Wiring
     const dataModal = document.getElementById('dataModal');
     const saveFileInput = document.getElementById('saveFileInput');
-    const pasteSaveTextarea = document.getElementById('pasteSaveTextarea');
 
-    function openDataModal(focusPaste = false) {
-      setDataModalBanner('');
-      document.getElementById('resetConfirmBox').classList.add('hidden');
+    document.getElementById('openDataModalBtn').addEventListener('click', () => {
       updateSaveIndicator();
+      document.getElementById('resetConfirmBox').classList.add('hidden');
       dataModal.classList.remove('hidden');
-      if (focusPaste && pasteSaveTextarea) {
-        setTimeout(() => pasteSaveTextarea.focus(), 50);
-      }
-    }
-
-    document.getElementById('openDataModalBtn').addEventListener('click', () => openDataModal(false));
-    document.getElementById('closeDataModalBtn').addEventListener('click', () => {
-      setDataModalBanner('');
-      dataModal.classList.add('hidden');
     });
-
-    document.getElementById('forceSaveBtn').addEventListener('click', () => {
-      saveGame(false);
-      setDataModalBanner('💾 Progress saved to browser storage!', 'emerald');
-    });
+    document.getElementById('closeDataModalBtn').addEventListener('click', () => dataModal.classList.add('hidden'));
+    document.getElementById('forceSaveBtn').addEventListener('click', () => saveGame(false));
 
     document.getElementById('exportSaveBtn').addEventListener('click', () => {
-      if (!state.started || state.locations.length === 0) {
-        setDataModalBanner('Open your first location before exporting a save.', 'rose');
-        return;
-      }
-      saveGame(true);
-      const jsonStr = JSON.stringify(buildSavePayload(), null, 2);
-      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const payload = buildSavePayload();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      const safeName = state.chainName.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'bite-empire';
+      const slug = state.chainName.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'franchise';
       a.href = url;
-      a.download = `${safeName}-save.json`;
+      a.download = `bite-empire-${slug}.json`;
       document.body.appendChild(a);
       a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setDataModalBanner('⬇️ Save JSON file downloaded!', 'emerald');
-      showToast('⬇️ Save backup exported!', 'emerald');
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('⬇️ Save backup downloaded!', 'emerald');
     });
 
-    document.getElementById('copySaveJsonBtn').addEventListener('click', () => {
-      if (!state.started || state.locations.length === 0) {
-        setDataModalBanner('Open your first location before copying save data.', 'rose');
-        return;
-      }
-      saveGame(true);
-      const jsonStr = JSON.stringify(buildSavePayload());
-      if (pasteSaveTextarea) {
-        pasteSaveTextarea.value = jsonStr;
-        pasteSaveTextarea.focus();
-        pasteSaveTextarea.select();
-      }
-      let copied = false;
-      try {
-        copied = document.execCommand('copy');
-      } catch (err) {
-        copied = false;
-      }
-      if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(jsonStr).catch(() => {});
-      }
-      setDataModalBanner('📋 Save JSON copied to clipboard & placed in box below!', 'emerald');
-    });
-
-    function triggerImportFilePicker() {
-      setDataModalBanner('');
+    function openImportPicker() {
       saveFileInput.value = '';
       saveFileInput.click();
     }
-
-    document.getElementById('importSaveBtn').addEventListener('click', triggerImportFilePicker);
-    document.getElementById('setupImportBtn').addEventListener('click', () => {
-      openDataModal(true);
-    });
+    document.getElementById('importSaveBtn').addEventListener('click', openImportPicker);
+    document.getElementById('setupImportBtn').addEventListener('click', openImportPicker);
 
     saveFileInput.addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
@@ -2291,52 +1892,21 @@
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const result = normalizeAndImportSave(String(reader.result || ''), false);
-          if (result.ok) {
-            setDataModalBanner('');
+          const parsed = JSON.parse(String(reader.result));
+          if (applyLoadedSaveData(parsed, false)) {
             dataModal.classList.add('hidden');
-            const activeStoreNum = state.activeLocationIndex + 1;
-            showToast(`✅ Save imported! Welcome back to ${state.chainName} (Store #${activeStoreNum})`, 'emerald');
           } else {
-            openDataModal(false);
-            setDataModalBanner(`⚠️ ${result.error}`, 'rose');
+            showToast('Invalid BiteEmpire save file.', 'amber');
           }
         } catch (err) {
-          openDataModal(false);
-          setDataModalBanner('⚠️ Could not read save file. Try pasting the JSON below.', 'rose');
-        } finally {
-          saveFileInput.value = '';
+          showToast('Could not read JSON save file.', 'amber');
         }
-      };
-      reader.onerror = () => {
-        saveFileInput.value = '';
-        openDataModal(true);
-        setDataModalBanner('⚠️ Browser blocked file read. Paste your save JSON below instead.', 'rose');
       };
       reader.readAsText(file);
     });
 
-    document.getElementById('loadPastedSaveBtn').addEventListener('click', () => {
-      const rawText = pasteSaveTextarea ? pasteSaveTextarea.value : '';
-      const result = normalizeAndImportSave(rawText, false);
-      if (result.ok) {
-        pasteSaveTextarea.value = '';
-        setDataModalBanner('');
-        dataModal.classList.add('hidden');
-        const activeStoreNum = state.activeLocationIndex + 1;
-        showToast(`✅ Save imported! Welcome back to ${state.chainName} (Store #${activeStoreNum})`, 'emerald');
-      } else {
-        setDataModalBanner(`⚠️ ${result.error}`, 'rose');
-      }
-    });
-
-    // Reset Franchise Flow
-    document.getElementById('resetInitBtn').addEventListener('click', () => {
-      document.getElementById('resetConfirmBox').classList.remove('hidden');
-    });
-    document.getElementById('resetConfirmNoBtn').addEventListener('click', () => {
-      document.getElementById('resetConfirmBox').classList.add('hidden');
-    });
+    document.getElementById('resetInitBtn').addEventListener('click', () => document.getElementById('resetConfirmBox').classList.remove('hidden'));
+    document.getElementById('resetConfirmNoBtn').addEventListener('click', () => document.getElementById('resetConfirmBox').classList.add('hidden'));
     document.getElementById('resetConfirmYesBtn').addEventListener('click', () => {
       localStorage.removeItem(SAVE_STORAGE_KEY);
       state.started = false;
@@ -2350,24 +1920,20 @@
       document.getElementById('setupScreen').classList.remove('hidden');
     });
 
-    // Install PWA Buttons
     document.getElementById('headerInstallBtn').addEventListener('click', triggerInstallPrompt);
     document.getElementById('modalInstallAppBtn').addEventListener('click', () => {
       dataModal.classList.add('hidden');
       triggerInstallPrompt();
     });
-    document.getElementById('checkUpdateBtn').addEventListener('click', forceCheckForAppUpdate);
     document.getElementById('setupInstallBtn').addEventListener('click', triggerInstallPrompt);
     document.getElementById('closeInstallHelpBtn').addEventListener('click', () => document.getElementById('installHelpModal').classList.add('hidden'));
     document.getElementById('gotItInstallBtn').addEventListener('click', () => document.getElementById('installHelpModal').classList.add('hidden'));
 
-    // Auto-save when tab/app goes into background or closes
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') saveGame(true);
     });
     window.addEventListener('beforeunload', () => saveGame(true));
 
-    // Game Speed Toggle Buttons
     document.querySelectorAll('.speed-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         state.gameSpeed = parseInt(btn.dataset.speed, 10);
@@ -2381,13 +1947,11 @@
       });
     });
 
-    // Sound Toggle
     document.getElementById('soundToggleBtn').addEventListener('click', (e) => {
       sfx.enabled = !sfx.enabled;
       e.target.textContent = sfx.enabled ? '🔊' : '🔇';
     });
 
-    // --- 10. MAIN 60FPS ANIMATION LOOP ---
     function gameLoop(now) {
       const rawDt = Math.min(0.05, (now - state.lastFrameTime) / 1000);
       state.lastFrameTime = now;
@@ -2403,7 +1967,6 @@
           updateLiveHUD();
         }
 
-        // Periodic auto-save every 5 seconds
         state.autoSaveTimer += rawDt;
         if (state.autoSaveTimer >= 5) {
           state.autoSaveTimer = 0;
