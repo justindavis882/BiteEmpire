@@ -6,7 +6,7 @@ All future updates, bug fixes, and new features for **BiteEmpire** now live insi
 
 👉 **[Visit the Active BiteEmpire Project in `justindavis882/Games`](https://github.com/justindavis882/Games)**
 
-🕹️ **[Play the Latest Version Live](https://justindavis882.github.io/Games/)** *(or update to your direct folder URL)*
+🕹️ **[Play the Latest Version Live](https://games.ollyisafish.com/)**
 
 ---
 
